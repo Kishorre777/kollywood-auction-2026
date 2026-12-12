@@ -182,14 +182,15 @@ export default function Home() {
   }
 
   async function ensureAuthentication() {
-    if (!supabase) {
+    const client = supabase;
+    if (!client) {
       throw new Error("Supabase configuration is missing.");
     }
 
     const {
       data: { session },
       error: sessionError,
-    } = await supabase.auth.getSession();
+    } = await client.auth.getSession();
 
     if (sessionError) throw sessionError;
 
@@ -198,7 +199,7 @@ export default function Home() {
       return session.user.id;
     }
 
-    const { data, error } = await supabase.auth.signInAnonymously();
+    const { data, error } = await client.auth.signInAnonymously();
 
     if (error) throw error;
     if (!data.user) throw new Error("No user identity returned.");
@@ -209,22 +210,23 @@ export default function Home() {
 
   const refreshAuctionData = useCallback(
     async (roomId: string, userId: string) => {
-      if (!supabase) throw new Error("Supabase is not configured.");
+      const client = supabase;
+      if (!client) throw new Error("Supabase is not configured.");
 
       const [playersResult, roomResult, auctionResult] = await Promise.all([
-        supabase
+        client
           .from("players")
           .select("*")
           .eq("room_id", roomId)
           .order("created_at", { ascending: true }),
 
-        supabase
+        client
           .from("rooms")
           .select("status")
           .eq("id", roomId)
           .single(),
 
-        supabase
+        client
           .from("auction_state")
           .select("*")
           .eq("room_id", roomId)
@@ -250,7 +252,7 @@ export default function Home() {
       setAuctionState(state);
 
       if (state?.current_room_movie_id) {
-        const { data: lot, error: lotError } = await supabase
+        const { data: lot, error: lotError } = await client
           .from("room_movies")
           .select("*")
           .eq("id", state.current_room_movie_id)
@@ -258,7 +260,7 @@ export default function Home() {
 
         if (lotError) throw lotError;
 
-        const { data: movie, error: movieError } = await supabase
+        const { data: movie, error: movieError } = await client
           .from("movies")
           .select("*")
           .eq("id", lot.movie_id)
@@ -282,7 +284,7 @@ export default function Home() {
       }
 
       // Fetch every player's portfolio in this room.
-      const { data: portfolioRows, error: portfolioError } = await supabase
+      const { data: portfolioRows, error: portfolioError } = await client
         .from("portfolios")
         .select("player_id, room_movie_id, price")
         .eq("room_id", roomId);
@@ -291,14 +293,14 @@ export default function Home() {
 
       const portfolioData = portfolioRows || [];
 
-      const lotIds = [
-        ...new Set(portfolioData.map((item) => item.room_movie_id)),
-      ];
+      const lotIds = Array.from(
+  new Set(portfolioData.map((item) => item.room_movie_id))
+);
 
       let lots: { id: string; movie_id: string }[] = [];
 
       if (lotIds.length > 0) {
-        const { data, error } = await supabase
+        const { data, error } = await client
           .from("room_movies")
           .select("id, movie_id")
           .in("id", lotIds);
@@ -307,12 +309,14 @@ export default function Home() {
         lots = data || [];
       }
 
-      const movieIds = [...new Set(lots.map((lot) => lot.movie_id))];
+      const movieIds = Array.from(
+  new Set(lots.map((lot) => lot.movie_id))
+);
 
       let movieRows: { id: string; title: string }[] = [];
 
       if (movieIds.length > 0) {
-        const { data, error } = await supabase
+        const { data, error } = await client
           .from("movies")
           .select("id, title")
           .in("id", movieIds);
@@ -471,7 +475,8 @@ export default function Home() {
 
   // Listen for live database updates.
   useEffect(() => {
-    if (!supabase || !joined || !dbRoomId || !authUserId) return;
+    const client = supabase;
+    if (!client || !joined || !dbRoomId || !authUserId) return;
 
     const roomId = dbRoomId;
     const userId = authUserId;
@@ -481,7 +486,7 @@ export default function Home() {
       if (!active) return;
 
       try {
-        const { data: membership, error: membershipError } = await supabase
+        const { data: membership, error: membershipError } = await client
           .from("players")
           .select("id")
           .eq("room_id", roomId)
@@ -506,7 +511,7 @@ export default function Home() {
       }
     };
 
-    const channel = supabase
+    const channel = client
       .channel(`auction-room-${roomId}`)
       .on(
         "postgres_changes",
@@ -562,7 +567,7 @@ export default function Home() {
 
     return () => {
       active = false;
-      void supabase.removeChannel(channel);
+      void client.removeChannel(channel);
     };
   }, [dbRoomId, joined, authUserId, refreshAuctionData]);
 
@@ -577,8 +582,9 @@ export default function Home() {
 
   // Settle the current movie when bidding time expires.
   useEffect(() => {
+    const client = supabase;
     if (
-      !supabase ||
+      !client ||
       !joined ||
       roomStatus !== "live" ||
       auctionState?.phase !== "bidding" ||
@@ -596,7 +602,7 @@ export default function Home() {
 
     settlementKeyRef.current = key;
 
-    void supabase
+    void client
       .rpc("settle_current_lot", { p_room_code: dbRoomCode })
       .then(async ({ error }) => {
         if (error) {
@@ -608,8 +614,7 @@ export default function Home() {
         if (dbRoomId && authUserId) {
           await refreshAuctionData(dbRoomId, authUserId);
         }
-      })
-      .catch((error) => {
+      }, (error) => {
         console.error("Settlement request:", getErrorMessage(error));
         settlementKeyRef.current = "";
       });
@@ -626,8 +631,9 @@ export default function Home() {
 
   // Automatically advance after the five-second result announcement.
   useEffect(() => {
+    const client = supabase;
     if (
-      !supabase ||
+      !client ||
       !joined ||
       roomStatus !== "live" ||
       auctionState?.phase !== "result" ||
@@ -644,7 +650,7 @@ export default function Home() {
 
     advanceKeyRef.current = key;
 
-    void supabase
+    void client
       .rpc("advance_to_next_lot", { p_room_code: dbRoomCode })
       .then(async ({ error }) => {
         if (error) {
@@ -659,8 +665,7 @@ export default function Home() {
         if (dbRoomId && authUserId) {
           await refreshAuctionData(dbRoomId, authUserId);
         }
-      })
-      .catch((error) => {
+      }, (error) => {
         console.error("Advance request:", getErrorMessage(error));
         advanceKeyRef.current = "";
       });
