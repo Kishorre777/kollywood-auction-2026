@@ -1,0 +1,301 @@
+﻿id,title,year,genre,game_rating,auction_tier,auction_category,is_active,starting_price_cr,source_csv_id,rank_in_category
+m007,Sivaji: The Boss,2007,Action,89,Tier A,Blockbuster / Major Hit,True,5,1,1
+m051,Pokkiri,2007,TBA,70,Tier A,Blockbuster / Major Hit,True,5,2,2
+m006,Paruthiveeran,2007,Rural Drama,95,Tier A,Blockbuster / Major Hit,True,5,3,3
+m052,Billa,2007,TBA,70,Tier A,Blockbuster / Major Hit,True,5,4,4
+m009,Chennai 600028,2007,Comedy,87,Tier A,Blockbuster / Major Hit,True,5,5,5
+m053,Kattradhu Thamizh,2007,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,6,1
+m010,Mozhi,2007,Drama,88,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,7,2
+m008,Polladhavan,2007,Action Thriller,85,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,8,3
+m054,Satham Podathey,2007,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,9,4
+m055,Oram Po,2007,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,10,5
+m056,Aalwar,2007,TBA,70,Tier C,Flop / Poorly Received,True,1,11,1
+m057,Azhagiya Tamil Magan,2007,TBA,70,Tier C,Flop / Poorly Received,True,1,12,2
+m058,Veerasamy,2007,TBA,70,Tier C,Flop / Poorly Received,True,1,13,3
+m059,Parattai Engira Azhagu Sundaram,2007,TBA,70,Tier C,Flop / Poorly Received,True,1,14,4
+m060,Viyabari,2007,TBA,70,Tier C,Flop / Poorly Received,True,1,15,5
+m014,Dasavathaaram,2008,Action Thriller,84,Tier A,Blockbuster / Major Hit,True,5,16,1
+m061,Vaaranam Aayiram,2008,TBA,70,Tier A,Blockbuster / Major Hit,True,5,17,2
+m011,Subramaniapuram,2008,Period Crime Drama,94,Tier A,Blockbuster / Major Hit,True,5,18,3
+m062,Santosh Subramaniam,2008,TBA,70,Tier A,Blockbuster / Major Hit,True,5,19,4
+m012,Saroja,2008,Comedy Thriller,78,Tier A,Blockbuster / Major Hit,True,5,20,5
+m013,Anjathe,2008,Crime Thriller,86,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,21,1
+m015,Abhiyum Naanum,2008,Family Drama,82,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,22,2
+m063,Poi Solla Porom,2008,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,23,3
+m064,Kanchivaram,2008,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,24,4
+m065,Arai En 305-il Kadavul,2008,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,25,5
+m066,Bheemaa,2008,TBA,70,Tier C,Flop / Poorly Received,True,1,26,1
+m067,Aegan,2008,TBA,70,Tier C,Flop / Poorly Received,True,1,27,2
+m068,Satyam,2008,TBA,70,Tier C,Flop / Poorly Received,True,1,28,3
+m069,Indiralohathil Na Azhagappan,2008,TBA,70,Tier C,Flop / Poorly Received,True,1,29,4
+m070,Sakkarakatti,2008,TBA,70,Tier C,Flop / Poorly Received,True,1,30,5
+m016,Ayan,2009,Action,88,Tier A,Blockbuster / Major Hit,True,5,31,1
+m071,Padikkadavan,2009,TBA,70,Tier A,Blockbuster / Major Hit,True,5,32,2
+m072,Kandasamy,2009,TBA,70,Tier A,Blockbuster / Major Hit,True,5,33,3
+m017,Nadodigal,2009,Drama,79,Tier A,Blockbuster / Major Hit,True,5,34,4
+m073,Aadhavan,2009,TBA,70,Tier A,Blockbuster / Major Hit,True,5,35,5
+m018,Pasanga,2009,Family Drama,84,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,36,1
+m074,Vennila Kabadi Kuzhu,2009,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,37,2
+m075,Yaavarum Nalam,2009,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,38,3
+m076,Naan Kadavul,2009,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,39,4
+m077,Renigunta,2009,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,40,5
+m078,Villu,2009,TBA,70,Tier C,Flop / Poorly Received,True,1,41,1
+m079,A Aa E Ee,2009,TBA,70,Tier C,Flop / Poorly Received,True,1,42,2
+m080,Kanagavel Kaaka,2009,TBA,70,Tier C,Flop / Poorly Received,True,1,43,3
+m081,Thiru Thiru Thuru Thuru,2009,TBA,70,Tier C,Flop / Poorly Received,True,1,44,4
+m082,Pokkisham,2009,TBA,70,Tier C,Flop / Poorly Received,True,1,45,5
+m022,Enthiran,2010,Sci-Fi Action,96,Tier A,Blockbuster / Major Hit,True,5,46,1
+m083,Singam,2010,TBA,70,Tier A,Blockbuster / Major Hit,True,5,47,2
+m084,Paiyaa,2010,TBA,70,Tier A,Blockbuster / Major Hit,True,5,48,3
+m085,Boss Engira Bhaskaran,2010,TBA,70,Tier A,Blockbuster / Major Hit,True,5,49,4
+m086,Mynaa,2010,TBA,70,Tier A,Blockbuster / Major Hit,True,5,50,5
+m087,Aayirathil Oruvan,2010,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,51,1
+m021,Vinnaithaandi Varuvaayaa,2010,Romance,94,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,52,2
+m088,Angadi Theru,2010,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,53,3
+m089,Madrasapattinam,2010,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,54,4
+m090,Thamizh Padam,2010,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,55,5
+m091,Sura,2010,TBA,70,Tier C,Flop / Poorly Received,True,1,56,1
+m092,Aasal,2010,TBA,70,Tier C,Flop / Poorly Received,True,1,57,2
+m093,Raavanan,2010,TBA,70,Tier C,Flop / Poorly Received,True,1,58,3
+m094,Manmadan Ambu,2010,TBA,70,Tier C,Flop / Poorly Received,True,1,59,4
+m095,Kutty,2010,TBA,70,Tier C,Flop / Poorly Received,True,1,60,5
+m025,Mankatha,2011,Heist Thriller,90,Tier A,Blockbuster / Major Hit,True,5,61,1
+m024,Ko,2011,Political Thriller,87,Tier A,Blockbuster / Major Hit,True,5,62,2
+m096,7 Aum Arivu,2011,TBA,70,Tier A,Blockbuster / Major Hit,True,5,63,3
+m097,Kanchana,2011,TBA,70,Tier A,Blockbuster / Major Hit,True,5,64,4
+m098,Velayudham,2011,TBA,70,Tier A,Blockbuster / Major Hit,True,5,65,5
+m023,Aadukalam,2011,Drama,97,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,66,1
+m099,Aaranya Kaandam,2011,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,67,2
+m100,Deiva Thirumagal,2011,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,68,3
+m101,Engeyum Eppothum,2011,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,69,4
+m102,Vaagai Sooda Vaa,2011,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,70,5
+m103,Osthe,2011,TBA,70,Tier C,Flop / Poorly Received,True,1,71,1
+m104,Rajapattai,2011,TBA,70,Tier C,Flop / Poorly Received,True,1,72,2
+m105,Vedi,2011,TBA,70,Tier C,Flop / Poorly Received,True,1,73,3
+m106,Mappillai,2011,TBA,70,Tier C,Flop / Poorly Received,True,1,74,4
+m107,Ponnar Shankar,2011,TBA,70,Tier C,Flop / Poorly Received,True,1,75,5
+m028,Thuppakki,2012,Action,91,Tier A,Blockbuster / Major Hit,True,5,76,1
+m108,Nanban,2012,TBA,70,Tier A,Blockbuster / Major Hit,True,5,77,2
+m109,Kumki,2012,TBA,70,Tier A,Blockbuster / Major Hit,True,5,78,3
+m110,Oru Kal Oru Kannadi,2012,TBA,70,Tier A,Blockbuster / Major Hit,True,5,79,4
+m111,Sundarapandian,2012,TBA,70,Tier A,Blockbuster / Major Hit,True,5,80,5
+m027,Pizza,2012,Horror Thriller,86,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,81,1
+m112,Naduvula Konjam Pakkatha Kaanom,2012,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,82,2
+m026,Vazhakku Enn 18/9,2012,Drama,91,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,83,3
+m113,Attakathi,2012,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,84,4
+m114,3,2012,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,85,5
+m115,Billa II,2012,TBA,70,Tier C,Flop / Poorly Received,True,1,86,1
+m116,Maattrraan,2012,TBA,70,Tier C,Flop / Poorly Received,True,1,87,2
+m117,Mugamoodi,2012,TBA,70,Tier C,Flop / Poorly Received,True,1,88,3
+m118,Saguni,2012,TBA,70,Tier C,Flop / Poorly Received,True,1,89,4
+m119,Thaandavam,2012,TBA,70,Tier C,Flop / Poorly Received,True,1,90,5
+m120,Vishwaroopam,2013,TBA,70,Tier A,Blockbuster / Major Hit,True,5,91,1
+m121,Singam II,2013,TBA,70,Tier A,Blockbuster / Major Hit,True,5,92,2
+m122,Arrambam,2013,TBA,70,Tier A,Blockbuster / Major Hit,True,5,93,3
+m030,Raja Rani,2013,Romance,82,Tier A,Blockbuster / Major Hit,True,5,94,4
+m123,Varuthapadatha Valibar Sangam,2013,TBA,70,Tier A,Blockbuster / Major Hit,True,5,95,5
+m029,Soodhu Kavvum,2013,Dark Comedy,93,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,96,1
+m124,Moodar Koodam,2013,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,97,2
+m125,Onaayum Aattukkuttiyum,2013,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,98,3
+m126,Paradesi,2013,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,99,4
+m127,Neram,2013,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,100,5
+m128,Alex Pandian,2013,TBA,70,Tier C,Flop / Poorly Received,True,1,101,1
+m129,Kadal,2013,TBA,70,Tier C,Flop / Poorly Received,True,1,102,2
+m130,Irandam Ulagam,2013,TBA,70,Tier C,Flop / Poorly Received,True,1,103,3
+m131,All in All Azhagu Raja,2013,TBA,70,Tier C,Flop / Poorly Received,True,1,104,4
+m132,Thalaivaa,2013,TBA,70,Tier C,Flop / Poorly Received,True,1,105,5
+m032,Kaththi,2014,Action Drama,90,Tier A,Blockbuster / Major Hit,True,5,106,1
+m133,Velaiilla Pattadhari (VIP),2014,TBA,70,Tier A,Blockbuster / Major Hit,True,5,107,2
+m134,Veeram,2014,TBA,70,Tier A,Blockbuster / Major Hit,True,5,108,3
+m135,Aranmanai,2014,TBA,70,Tier A,Blockbuster / Major Hit,True,5,109,4
+m136,Maan Karate,2014,TBA,70,Tier A,Blockbuster / Major Hit,True,5,110,5
+m031,Jigarthanda,2014,Crime Comedy,95,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,111,1
+m033,Madras,2014,Political Drama,89,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,112,2
+m137,Mundasupatti,2014,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,113,3
+m138,Sathuranga Vettai,2014,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,114,4
+m139,Cuckoo,2014,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,115,5
+m140,Lingaa,2014,TBA,70,Tier C,Flop / Poorly Received,True,1,116,1
+m141,Anjaan,2014,TBA,70,Tier C,Flop / Poorly Received,True,1,117,2
+m142,Kochadaiiyaan,2014,TBA,70,Tier C,Flop / Poorly Received,True,1,118,3
+m143,Yaan,2014,TBA,70,Tier C,Flop / Poorly Received,True,1,119,4
+m144,Thirumanam Enum Nikkah,2014,TBA,70,Tier C,Flop / Poorly Received,True,1,120,5
+m145,I,2015,TBA,70,Tier A,Blockbuster / Major Hit,True,5,121,1
+m146,Kanchana 2,2015,TBA,70,Tier A,Blockbuster / Major Hit,True,5,122,2
+m035,Thani Oruvan,2015,Action Thriller,91,Tier A,Blockbuster / Major Hit,True,5,123,3
+m147,Vedalam,2015,TBA,70,Tier A,Blockbuster / Major Hit,True,5,124,4
+m148,Naanum Rowdy Dhaan,2015,TBA,70,Tier A,Blockbuster / Major Hit,True,5,125,5
+m034,Kaaka Muttai,2015,Comedy Drama,92,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,126,1
+m149,OK Kanmani,2015,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,127,2
+m150,Indru Netru Naalai,2015,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,128,3
+m151,Kuttram Kadithal,2015,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,129,4
+m152,Demonte Colony,2015,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,130,5
+m153,Puli,2015,TBA,70,Tier C,Flop / Poorly Received,True,1,131,1
+m154,Massu Engira Masilamani,2015,TBA,70,Tier C,Flop / Poorly Received,True,1,132,2
+m155,Yennai Arindhaal,2015,TBA,70,Tier C,Flop / Poorly Received,True,1,133,3
+m156,10 Endrathukulla,2015,TBA,70,Tier C,Flop / Poorly Received,True,1,134,4
+m157,Vaalu,2015,TBA,70,Tier C,Flop / Poorly Received,True,1,135,5
+m158,Kabali,2016,TBA,70,Tier A,Blockbuster / Major Hit,True,5,136,1
+m159,Theri,2016,TBA,70,Tier A,Blockbuster / Major Hit,True,5,137,2
+m160,Remo,2016,TBA,70,Tier A,Blockbuster / Major Hit,True,5,138,3
+m161,Iru Mugan,2016,TBA,70,Tier A,Blockbuster / Major Hit,True,5,139,4
+m162,Pichaikkaran,2016,TBA,70,Tier A,Blockbuster / Major Hit,True,5,140,5
+m163,Visaranai,2016,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,141,1
+m164,Iraivi,2016,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,142,2
+m165,Dhuruvangal Pathinaaru,2016,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,143,3
+m166,Aandavan Kattalai,2016,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,144,4
+m167,Joker,2016,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,145,5
+m168,Thodari,2016,TBA,70,Tier C,Flop / Poorly Received,True,1,146,1
+m169,Kashmora,2016,TBA,70,Tier C,Flop / Poorly Received,True,1,147,2
+m170,Rekka,2016,TBA,70,Tier C,Flop / Poorly Received,True,1,148,3
+m171,Maaveeran Kittu,2016,TBA,70,Tier C,Flop / Poorly Received,True,1,149,4
+m172,Achcham Yenbadhu Madamaiyada,2016,TBA,70,Tier C,Flop / Poorly Received,True,1,150,5
+m037,Mersal,2017,Action,87,Tier A,Blockbuster / Major Hit,True,5,151,1
+m173,Velaikkaran,2017,TBA,70,Tier A,Blockbuster / Major Hit,True,5,152,2
+m174,Theeran Adhigaaram Ondru,2017,TBA,70,Tier A,Blockbuster / Major Hit,True,5,153,3
+m175,Bairavaa,2017,TBA,70,Tier A,Blockbuster / Major Hit,True,5,154,4
+m176,Kavan,2017,TBA,70,Tier A,Blockbuster / Major Hit,True,5,155,5
+m036,Vikram Vedha,2017,Crime Thriller,97,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,156,1
+m177,Maanagaram,2017,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,157,2
+m178,Aruvi,2017,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,158,3
+m179,Taramani,2017,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,159,4
+m180,Kurangu Bommai,2017,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,160,5
+m181,Vivegam,2017,TBA,70,Tier C,Flop / Poorly Received,True,1,161,1
+m182,Spyder,2017,TBA,70,Tier C,Flop / Poorly Received,True,1,162,2
+m183,Si3,2017,TBA,70,Tier C,Flop / Poorly Received,True,1,163,3
+m184,Anbanavan Asaradhavan Adangadhavan,2017,TBA,70,Tier C,Flop / Poorly Received,True,1,164,4
+m185,VIP 2,2017,TBA,70,Tier C,Flop / Poorly Received,True,1,165,5
+m186,2.0,2018,TBA,70,Tier A,Blockbuster / Major Hit,True,5,166,1
+m187,Sarkar,2018,TBA,70,Tier A,Blockbuster / Major Hit,True,5,167,2
+m188,Kadaikutty Singam,2018,TBA,70,Tier A,Blockbuster / Major Hit,True,5,168,3
+m189,Chekka Chivantha Vaanam,2018,TBA,70,Tier A,Blockbuster / Major Hit,True,5,169,4
+m190,Imaikkaa Nodigal,2018,TBA,70,Tier A,Blockbuster / Major Hit,True,5,170,5
+m191,Vada Chennai,2018,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,171,1
+m038,Pariyerum Perumal,2018,Drama,96,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,172,2
+m039,96,2018,Romance,94,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,173,3
+m192,Ratsasan,2018,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,174,4
+m193,Merku Thodarchi Malai,2018,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,175,5
+m194,Thaanaa Serndha Koottam,2018,TBA,70,Tier C,Flop / Poorly Received,True,1,176,1
+m195,Saamy Square,2018,TBA,70,Tier C,Flop / Poorly Received,True,1,177,2
+m196,Seema Raja,2018,TBA,70,Tier C,Flop / Poorly Received,True,1,178,3
+m197,NOTA,2018,TBA,70,Tier C,Flop / Poorly Received,True,1,179,4
+m198,Kaala,2018,TBA,70,Tier C,Flop / Poorly Received,True,1,180,5
+m199,Bigil,2019,TBA,70,Tier A,Blockbuster / Major Hit,True,5,181,1
+m200,Viswasam,2019,TBA,70,Tier A,Blockbuster / Major Hit,True,5,182,2
+m201,Petta,2019,TBA,70,Tier A,Blockbuster / Major Hit,True,5,183,3
+m041,Kaithi,2019,Action Thriller,93,Tier A,Blockbuster / Major Hit,True,5,184,4
+m202,Comali,2019,TBA,70,Tier A,Blockbuster / Major Hit,True,5,185,5
+m040,Asuran,2019,Action Drama,96,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,186,1
+m203,Super Deluxe,2019,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,187,2
+m204,Peranbu,2019,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,188,3
+m205,Game Over,2019,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,189,4
+m206,KD (A) Karuppudurai,2019,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,190,5
+m207,NGK,2019,TBA,70,Tier C,Flop / Poorly Received,True,1,191,1
+m208,Kaappaan,2019,TBA,70,Tier C,Flop / Poorly Received,True,1,192,2
+m209,Dev,2019,TBA,70,Tier C,Flop / Poorly Received,True,1,193,3
+m210,Mr. Local,2019,TBA,70,Tier C,Flop / Poorly Received,True,1,194,4
+m211,Action,2019,TBA,70,Tier C,Flop / Poorly Received,True,1,195,5
+m212,Darbar,2020,TBA,70,Tier A,Blockbuster / Major Hit,True,5,196,1
+m042,Soorarai Pottru,2020,Drama,95,Tier A,Blockbuster / Major Hit,True,5,197,2
+m213,Kannum Kannum Kollaiyadithaal,2020,TBA,70,Tier A,Blockbuster / Major Hit,True,5,198,3
+m214,Oh My Kadavule,2020,TBA,70,Tier A,Blockbuster / Major Hit,True,5,199,4
+m215,Mookuthi Amman,2020,TBA,70,Tier A,Blockbuster / Major Hit,True,5,200,5
+m216,Ka Pae Ranasingam,2020,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,201,1
+m217,Andhaghaaram,2020,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,202,2
+m218,Putham Pudhu Kaalai,2020,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,203,3
+m219,Dharala Prabhu,2020,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,204,4
+m220,Psycho,2020,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,205,5
+m221,Pattas,2020,TBA,70,Tier C,Flop / Poorly Received,True,1,206,1
+m222,Mafia: Chapter 1,2020,TBA,70,Tier C,Flop / Poorly Received,True,1,207,2
+m223,Gypsy,2020,TBA,70,Tier C,Flop / Poorly Received,True,1,208,3
+m224,Naan Sirithal,2020,TBA,70,Tier C,Flop / Poorly Received,True,1,209,4
+m225,Seeru,2020,TBA,70,Tier C,Flop / Poorly Received,True,1,210,5
+m226,Master,2021,TBA,70,Tier A,Blockbuster / Major Hit,True,5,211,1
+m227,Annaatthe,2021,TBA,70,Tier A,Blockbuster / Major Hit,True,5,212,2
+m228,Doctor,2021,TBA,70,Tier A,Blockbuster / Major Hit,True,5,213,3
+m229,Maanaadu,2021,TBA,70,Tier A,Blockbuster / Major Hit,True,5,214,4
+m043,Karnan,2021,Action Drama,94,Tier A,Blockbuster / Major Hit,True,5,215,5
+m044,Jai Bhim,2021,Legal Drama,97,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,216,1
+m230,Sarpatta Parambarai,2021,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,217,2
+m231,Mandela,2021,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,218,3
+m232,Rocky,2021,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,219,4
+m233,Sivaranjiniyum Innum Sila Pengalum,2021,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,220,5
+m234,Sulthan,2021,TBA,70,Tier C,Flop / Poorly Received,True,1,221,1
+m235,Jagame Thandhiram,2021,TBA,70,Tier C,Flop / Poorly Received,True,1,222,2
+m236,Eeswaran,2021,TBA,70,Tier C,Flop / Poorly Received,True,1,223,3
+m237,Aranmanai 3,2021,TBA,70,Tier C,Flop / Poorly Received,True,1,224,4
+m238,Bhoomi,2021,TBA,70,Tier C,Flop / Poorly Received,True,1,225,5
+m046,Ponniyin Selvan: I,2022,Historical Drama,91,Tier A,Blockbuster / Major Hit,True,5,226,1
+m045,Vikram,2022,Action Thriller,96,Tier A,Blockbuster / Major Hit,True,5,227,2
+m239,Love Today,2022,TBA,70,Tier A,Blockbuster / Major Hit,True,5,228,3
+m240,Thiruchitrambalam,2022,TBA,70,Tier A,Blockbuster / Major Hit,True,5,229,4
+m241,Sardar,2022,TBA,70,Tier A,Blockbuster / Major Hit,True,5,230,5
+m242,Kadaisi Vivasayi,2022,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,231,1
+m243,Gargi,2022,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,232,2
+m244,Mahaan,2022,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,233,3
+m245,Vendhu Thanindhathu Kaadu,2022,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,234,4
+m246,Natchathiram Nagargiradhu,2022,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,235,5
+m247,Beast,2022,TBA,70,Tier C,Flop / Poorly Received,True,1,236,1
+m248,Valimai,2022,TBA,70,Tier C,Flop / Poorly Received,True,1,237,2
+m249,Etharkkum Thunindhavan,2022,TBA,70,Tier C,Flop / Poorly Received,True,1,238,3
+m250,Cobra,2022,TBA,70,Tier C,Flop / Poorly Received,True,1,239,4
+m251,The Legend,2022,TBA,70,Tier C,Flop / Poorly Received,True,1,240,5
+m048,Jailer,2023,Action Comedy,89,Tier A,Blockbuster / Major Hit,True,5,241,1
+m252,Leo,2023,TBA,70,Tier A,Blockbuster / Major Hit,True,5,242,2
+m253,Ponniyin Selvan: II,2023,TBA,70,Tier A,Blockbuster / Major Hit,True,5,243,3
+m254,Varisu,2023,TBA,70,Tier A,Blockbuster / Major Hit,True,5,244,4
+m047,Maaveeran,2023,Fantasy Action,88,Tier A,Blockbuster / Major Hit,True,5,245,5
+m255,Viduthalai Part 1,2023,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,246,1
+m256,Chithha,2023,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,247,2
+m257,Jigarthanda DoubleX,2023,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,248,3
+m258,Por Thozhil,2023,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,249,4
+m259,Good Night,2023,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,250,5
+m260,Chandramukhi 2,2023,TBA,70,Tier C,Flop / Poorly Received,True,1,251,1
+m261,Japan,2023,TBA,70,Tier C,Flop / Poorly Received,True,1,252,2
+m262,Pathu Thala,2023,TBA,70,Tier C,Flop / Poorly Received,True,1,253,3
+m263,Rudhran,2023,TBA,70,Tier C,Flop / Poorly Received,True,1,254,4
+m264,Iraivan,2023,TBA,70,Tier C,Flop / Poorly Received,True,1,255,5
+m265,The Greatest of All Time (GOAT),2024,TBA,70,Tier A,Blockbuster / Major Hit,True,5,256,1
+m050,Amaran,2024,Biographical Action,91,Tier A,Blockbuster / Major Hit,True,5,257,2
+m049,Maharaja,2024,Thriller,95,Tier A,Blockbuster / Major Hit,True,5,258,3
+m266,Aranmanai 4,2024,TBA,70,Tier A,Blockbuster / Major Hit,True,5,259,4
+m267,Raayan,2024,TBA,70,Tier A,Blockbuster / Major Hit,True,5,260,5
+m268,Meiyazhagan,2024,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,261,1
+m269,Vaazhai,2024,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,262,2
+m270,Lubber Pandhu,2024,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,263,3
+m271,Kottukkaali,2024,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,264,4
+m272,Lover,2024,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,265,5
+m273,Indian 2,2024,TBA,70,Tier C,Flop / Poorly Received,True,1,266,1
+m274,Kanguva,2024,TBA,70,Tier C,Flop / Poorly Received,True,1,267,2
+m275,Vettaiyan,2024,TBA,70,Tier C,Flop / Poorly Received,True,1,268,3
+m276,Lal Salaam,2024,TBA,70,Tier C,Flop / Poorly Received,True,1,269,4
+m277,Ayalaan,2024,TBA,70,Tier C,Flop / Poorly Received,True,1,270,5
+m278,Coolie,2025,TBA,70,Tier A,Blockbuster / Major Hit,True,5,271,1
+m279,Good Bad Ugly,2025,TBA,70,Tier A,Blockbuster / Major Hit,True,5,272,2
+m280,Dragon,2025,TBA,70,Tier A,Blockbuster / Major Hit,True,5,273,3
+m281,Dude,2025,TBA,70,Tier A,Blockbuster / Major Hit,True,5,274,4
+m282,Kuberaa,2025,TBA,70,Tier A,Blockbuster / Major Hit,True,5,275,5
+m283,Tourist Family,2025,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,276,1
+m284,Bison,2025,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,277,2
+m285,Veera Dheera Sooran (Part 2),2025,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,278,3
+m286,Eleven,2025,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,279,4
+m287,Test,2025,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,280,5
+m288,Thug Life,2025,TBA,70,Tier C,Flop / Poorly Received,True,1,281,1
+m289,Vidaamuyarchi,2025,TBA,70,Tier C,Flop / Poorly Received,True,1,282,2
+m290,Retro,2025,TBA,70,Tier C,Flop / Poorly Received,True,1,283,3
+m291,Madharaasi,2025,TBA,70,Tier C,Flop / Poorly Received,True,1,284,4
+m292,Idli Kadai,2025,TBA,70,Tier C,Flop / Poorly Received,True,1,285,5
+m293,Jailer 2,2026,TBA,70,Tier A,Blockbuster / Major Hit,True,5,286,1
+m294,Jana Nayagan,2026,TBA,70,Tier A,Blockbuster / Major Hit,True,5,287,2
+m295,Karuppu,2026,TBA,70,Tier A,Blockbuster / Major Hit,True,5,288,3
+m296,Scene,2026,TBA,70,Tier A,Blockbuster / Major Hit,True,5,289,4
+m297,Vishwanath & Sons,2026,TBA,70,Tier A,Blockbuster / Major Hit,True,5,290,5
+m298,Thaai Kizhavi,2026,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,291,1
+m299,With Love,2026,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,292,2
+m300,Thalaivar Thambi Thalaimaiyil,2026,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,293,3
+m301,Dorothy,2026,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,294,4
+m302,Yezhu Kadal Yezhu Malai,2026,TBA,70,Tier B,Critically Acclaimed / Cult / Underperformed,True,3,295,5
+m303,Parasakthi,2026,TBA,70,Tier C,Flop / Poorly Received,True,1,296,1
+m304,Vaa Vaathiyaar,2026,TBA,70,Tier C,Flop / Poorly Received,True,1,297,2
+m305,LIK: Love Insurance Kompany,2026,TBA,70,Tier C,Flop / Poorly Received,True,1,298,3
+m306,Idhayam Murali,2026,TBA,70,Tier C,Flop / Poorly Received,True,1,299,4
+m307,Train,2026,TBA,70,Tier C,Flop / Poorly Received,True,1,300,5

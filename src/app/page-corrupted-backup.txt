@@ -1,0 +1,282 @@
+
+            {roomStatus === "live" && activeMovie && auctionState && (
+              <>
+                {/* CINEMATIC BLACK TRANSITION — LAST 2 SECONDS */}
+                {auctionState.phase === "result" && resultSeconds <= 2 && (
+                  <div
+                    style={{
+                      position: "fixed",
+                      inset: 0,
+                      width: "100vw",
+                      height: "100dvh",
+                      background: "#000000",
+                      zIndex: 99999,
+                    }}
+                  />
+                )}
+
+                <div className="movie-poster" style={{ marginTop: 16 }}>
+                  {activeMovie.title}
+                </div>
+
+                <h2 style={{ fontSize: 28, marginBottom: 4 }}>
+                  {activeMovie.title}
+                </h2>
+
+                <div className="muted">
+                  {activeMovie.category} · Game rating{" "}
+                  {activeMovie.game_rating}/100
+                </div>
+
+                {auctionState.phase === "result" ? (
+                  <div
+                    style={{
+                      marginTop: 24,
+                      padding: 24,
+                      textAlign: "center",
+                      borderRadius: 14,
+                      border:
+                        auctionState.result_status === "sold"
+                          ? "2px solid #22c55e"
+                          : "2px solid #ef4444",
+                      background:
+                        auctionState.result_status === "sold"
+                          ? "rgba(34,197,94,0.10)"
+                          : "rgba(239,68,68,0.10)",
+                    }}
+                  >
+                    {auctionState.result_status === "sold" ? (
+                      <>
+                        <div
+                          style={{
+                            fontSize: 15,
+                            fontWeight: 900,
+                            color: "#22c55e",
+                            letterSpacing: 3,
+                          }}
+                        >
+                          🎉 MOVIE SOLD!
+                        </div>
+
+                        <h2 style={{ fontSize: 27, margin: "14px 0" }}>
+                          {activeMovie.title}
+                        </h2>
+
+                        <div className="muted">SOLD TO</div>
+
+                        <div
+                          style={{
+                            fontSize: 23,
+                            fontWeight: 900,
+                            color: playerColor(
+                              dbPlayers.findIndex(
+                                (p) => p.id === auctionState.result_player_id
+                              )
+                            ),
+                            marginTop: 6,
+                          }}
+                        >
+                          {resultPlayer?.house_name ||
+                            "Winning Production House"}
+                        </div>
+
+                        <div
+                          style={{
+                            fontSize: 16,
+                            marginTop: 5,
+                            fontWeight: 700,
+                          }}
+                        >
+                          {resultPlayer?.display_name || "Winning producer"}
+                        </div>
+
+                        <div
+                          style={{
+                            fontSize: 34,
+                            fontWeight: 900,
+                            color: "#22c55e",
+                            marginTop: 14,
+                          }}
+                        >
+                          ₹{Number(auctionState.result_price || 0).toFixed(1)} Cr
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div
+                          style={{
+                            fontSize: 15,
+                            fontWeight: 900,
+                            color: "#ef4444",
+                            letterSpacing: 3,
+                          }}
+                        >
+                          MOVIE UNSOLD
+                        </div>
+
+                        <h2 style={{ fontSize: 27, margin: "14px 0" }}>
+                          {activeMovie.title}
+                        </h2>
+
+                        <p className="muted">
+                          No valid bids were received for this movie.
+                        </p>
+                      </>
+                    )}
+
+                    <div
+                      style={{
+                        marginTop: 22,
+                        paddingTop: 14,
+                        borderTop: "1px solid rgba(148,163,184,0.25)",
+                      }}
+                    >
+                      <div className="muted">
+                        NEXT MOVIE STARTING IN
+                      </div>
+
+                      <div
+                        style={{
+                          fontSize: 30,
+                          fontWeight: 900,
+                          marginTop: 4,
+                          fontVariantNumeric: "tabular-nums",
+                        }}
+                      >
+                        {resultSeconds}s
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div
+                      className="grid"
+                      style={{
+                        gridTemplateColumns: "repeat(2,minmax(0,1fr))",
+                        marginTop: 20,
+                      }}
+                    >
+                      <div className="player">
+                        <div className="muted">BASE PRICE</div>
+                        <div className="stat">
+                          ₹{activeMovie.base_price.toFixed(1)} Cr
+                        </div>
+                      </div>
+
+                      <div className="player">
+                        <div className="muted">CURRENT BID</div>
+                        <div className="stat gold">
+                          ₹{displayBid.toFixed(1)} Cr
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      className="player"
+                      style={{ marginTop: 12, textAlign: "center" }}
+                    >
+                      <div className="muted">TIME REMAINING</div>
+
+                      <div
+                        className="stat gold"
+                        style={{
+                          fontSize: 38,
+                          fontVariantNumeric: "tabular-nums",
+                        }}
+                      >
+                        {remainingSeconds}s
+                      </div>
+
+                      <div className="muted">
+                        {remainingSeconds === 0
+                          ? "Settling this movie..."
+                          : "Bidding is open"}
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: 14 }}>
+                      <div className="muted">HIGHEST BIDDER</div>
+
+                      <div
+                        style={{
+                          fontWeight: 900,
+                          color: currentBidder
+                            ? playerColor(
+                                dbPlayers.findIndex(
+                                  (p) => p.id === currentBidder.id
+                                )
+                              )
+                            : "inherit",
+                        }}
+                      >
+                        {currentBidder
+                          ? `${currentBidder.house_name} (${currentBidder.display_name})`
+                          : "No bids yet"}
+                      </div>
+                    </div>
+
+                    <button
+                      className="btn"
+                      onClick={handlePlaceBid}
+                      disabled={
+                        bidding ||
+                        remainingSeconds <= 0 ||
+                        !myPlayer ||
+                        myPortfolio.length >= 15 ||
+                        !activeMovie
+                      }
+                      style={{ width: "100%", marginTop: 20 }}
+                    >
+                      {bidding
+                        ? "Placing bid..."
+                        : `BID ₹${displayBid.toFixed(1)} Cr`}
+                    </button>
+
+                    <div
+                      className="muted"
+                      style={{ fontSize: 12, marginTop: 8 }}
+                    >
+                      {auctionState.current_bid > 0
+                        ? "Next bid increases by ₹0.5 Cr."
+                        : "Your first bid starts at the movie's base price."}
+                    </div>
+
+                    {isHost && (
+                      <div
+                        className="player"
+                        style={{
+                          marginTop: 20,
+                          display: "flex",
+                          gap: 10,
+                          flexWrap: "wrap",
+                          alignItems: "end",
+                        }}
+                      >
+                        <label>
+                          <span className="muted">
+                            Change timer (5–300 seconds)
+                          </span>
+
+                          <input
+                            className="input"
+                            type="number"
+                            min={5}
+                            max={300}
+                            value={timerInput}
+                            onChange={(e) => setTimerInput(e.target.value)}
+                          />
+                        </label>
+
+                        <button
+                          className="btn2"
+                          onClick={handleChangeTimer}
+                          disabled={changingTimer}
+                        >
+                          {changingTimer ? "Updating..." : "Update Timer"}
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </>
+            )}

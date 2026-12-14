@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kollywood Auction - BGM Collection</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#eee;font-family:Arial,sans-serif}
+header{padding:20px 4%;border-bottom:1px solid #80652b}
+h1{margin:0;color:#d6b45b;letter-spacing:2px;font-size:21px}
+header p{color:#888;font-size:12px}
+main{max-width:1000px;width:94%;margin:25px auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat,.panel{background:#151515;border:1px solid #333;border-radius:10px;padding:15px}
+.stat strong{display:block;color:#d6b45b;font-size:25px}
+.stat span{color:#999;font-size:12px}
+.toolbar{display:flex;gap:10px;margin-bottom:15px}
+input,select{background:#111;color:white;border:1px solid #555;padding:12px;border-radius:7px}
+#search{flex:1;min-width:0}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{color:#e7c66c;margin:0;font-size:24px}
+.status{font-size:11px;padding:7px 10px;border-radius:20px;background:#44391b;color:#e7c66c}
+.status.done{background:#153b25;color:#79dc9b}
+.year{color:#999;font-size:13px}
+.description{color:#aaa;font-size:13px;line-height:1.6}
+.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:18px}
+.category{background:#1c1a14;border:1px solid #51442b;border-radius:9px;padding:14px}
+.category h3{margin:0 0 7px;color:#e8ca78;font-size:15px}
+.category p{font-size:12px;color:#999;min-height:30px}
+.category a{display:block;text-align:center;background:#29251b;color:#e8ca78;border:1px solid #80652b;border-radius:6px;padding:11px;text-decoration:none;font-size:12px;font-weight:bold}
+.category a:hover{background:#493a1d}
+.category button{margin-top:9px;width:100%;padding:9px;background:#222;color:#ccc;border:1px solid #555;border-radius:6px;cursor:pointer}
+.category button.chosen{background:#153b25;color:#79dc9b;border-color:#39794d}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{cursor:pointer;border:1px solid #8c702e;background:#d6b45b;color:#090909;padding:12px 15px;border-radius:7px;font-weight:bold}
+button.secondary{background:#222;color:#eee;border-color:#555}
+button:disabled{opacity:.4;cursor:not-allowed}
+.navigation{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.notice{font-size:13px;color:#79dc9b;min-height:20px;margin-top:12px}
+.small{font-size:11px;color:#888;line-height:1.6;margin-top:15px}
+@media(max-width:550px){
+ .categories{grid-template-columns:1fr}
+ .stats{gap:6px}
+ .stat{padding:10px 7px}
+ .stat strong{font-size:21px}
+ h2{font-size:19px}
+ .toolbar{flex-wrap:wrap}
+ #search{width:100%}
+}
+</style>
+</head>
+
+<body>
+<header>
+<h1>KOLLYWOOD AUCTION 2026</h1>
+<p>MANUAL MOVIE BGM COLLECTION</p>
+</header>
+
+<main>
+
+<div class="stats">
+ <div class="stat"><strong id="total">0</strong><span>Total movies</span></div>
+ <div class="stat"><strong id="completed">0</strong><span>Reviewed</span></div>
+ <div class="stat"><strong id="remaining">0</strong><span>Remaining</span></div>
+</div>
+
+<div class="toolbar">
+ <input id="search" placeholder="Search movie...">
+ <select id="filter">
+  <option value="all">All movies</option>
+  <option value="pending">Not reviewed</option>
+  <option value="done">Reviewed</option>
+ </select>
+</div>
+
+<section class="panel">
+ <div class="heading">
+  <h2 id="movieTitle">Loading movies...</h2>
+  <span class="status" id="movieStatus">PENDING</span>
+ </div>
+
+ <p class="year" id="movieYear"></p>
+
+ <p class="description">
+ Open any category to find BGMs for this movie on YouTube.
+ Listen to the options and mark the category after choosing a BGM.
+ </p>
+
+ <div id="categories" class="categories"></div>
+
+ <div class="actions">
+  <button id="completeBtn">SAVE CHOICE + NEXT MOVIE</button>
+  <button id="skipBtn" class="secondary">SKIP MOVIE</button>
+ </div>
+
+ <div id="notice" class="notice"></div>
+ <div id="savedInfo" class="small"></div>
+</section>
+
+<div class="navigation">
+ <button id="prevBtn" class="secondary">← PREVIOUS</button>
+ <button id="nextBtn">NEXT MOVIE →</button>
+</div>
+
+<div class="actions">
+ <button id="exportBtn" class="secondary">EXPORT PROGRESS</button>
+</div>
+
+<p class="small">
+Your choices are saved in this browser. Export your progress as a backup.
+Without the YouTube API, this page opens YouTube search results rather
+than automatically importing individual video links. The saved choice
+records the movie and chosen category, not the exact YouTube video.
+</p>
+
+</main>
+
+<script>
+const STORAGE_KEY = "kollywoodManualBgmChoices";
+
+const categories = [
+ {id:"original",name:"Original Movie BGM",query:"original background score"},
+ {id:"hero",name:"Hero Entry BGM",query:"hero introduction entry BGM"},
+ {id:"mass",name:"Mass / Elevation BGM",query:"mass elevation BGM"},
+ {id:"fight",name:"Fight BGM",query:"fight scene background music"},
+ {id:"theme",name:"Main Theme Music",query:"main theme instrumental"},
+ {id:"intro",name:"Movie Intro BGM",query:"movie intro title background music"},
+ {id:"villain",name:"Villain BGM",query:"villain theme background score"},
+ {id:"emotional",name:"Emotional BGM",query:"emotional background score"},
+ {id:"other",name:"Other BGMs",query:"all background score collection"}
+];
+
+let movies = [];
+let selections = {};
+let currentIndex = 0;
+let chosenCategories = new Set();
+
+const $ = id => document.getElementById(id);
+
+function currentMovie(){
+ return movies[currentIndex];
+}
+
+function save(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(selections));
+ updateStats();
+}
+
+function updateStats(){
+ const completed = Object.values(selections)
+  .filter(x => x.reviewed).length;
+
+ $("total").textContent = movies.length;
+ $("completed").textContent = completed;
+ $("remaining").textContent = movies.length-completed;
+}
+
+function getSearchUrl(movie,category){
+ const query = movie.movie_title + " " +
+  movie.year + " Tamil " + category.query;
+
+ return "https://www.youtube.com/results?search_query=" +
+  encodeURIComponent(query);
+}
+
+function renderCategories(){
+ const root = $("categories");
+ root.innerHTML = "";
+
+ categories.forEach(category=>{
+  const card = document.createElement("div");
+  card.className = "category";
+
+  const heading = document.createElement("h3");
+  heading.textContent = category.name;
+
+  const description = document.createElement("p");
+  description.textContent =
+   "Find " + category.name.toLowerCase() +
+   " for " + currentMovie().movie_title;
+
+  const link = document.createElement("a");
+  link.href = getSearchUrl(currentMovie(),category);
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "SEARCH ON YOUTUBE ↗";
+
+  const mark = document.createElement("button");
+  mark.textContent = "MARK THIS CATEGORY";
+
+  if(chosenCategories.has(category.id)){
+   mark.textContent = "✓ CATEGORY SELECTED";
+   mark.className = "chosen";
+  }
+
+  mark.onclick = ()=>{
+   if(chosenCategories.has(category.id)){
+    chosenCategories.delete(category.id);
+   }else{
+    chosenCategories.add(category.id);
+   }
+   renderCategories();
+  };
+
+  card.append(heading,description,link,mark);
+  root.append(card);
+ });
+}
+
+function render(){
+ if(!movies.length)return;
+
+ const movie = currentMovie();
+ const saved = selections[movie.movie_id];
+
+ chosenCategories = new Set(saved?.categories || []);
+
+ $("movieTitle").textContent = movie.movie_title;
+ $("movieYear").textContent = movie.year || "";
+
+ $("movieStatus").textContent =
+  saved?.reviewed ? "REVIEWED" : "PENDING";
+
+ $("movieStatus").className =
+  saved?.reviewed ? "status done" : "status";
+
+ $("savedInfo").textContent =
+  saved?.reviewed
+   ? "Saved categories: " + saved.categories.map(id=>
+      categories.find(c=>c.id===id)?.name || id
+     ).join(", ")
+   : "";
+
+ $("prevBtn").disabled = currentIndex===0;
+ $("nextBtn").disabled = currentIndex===movies.length-1;
+
+ $("notice").textContent = "";
+
+ renderCategories();
+ updateStats();
+}
+
+function saveAndNext(){
+ const movie = currentMovie();
+
+ if(chosenCategories.size===0){
+  $("notice").textContent =
+   "Choose at least one category before saving.";
+  return;
+ }
+
+ selections[movie.movie_id] = {
+  movie_id:movie.movie_id,
+  movie_title:movie.movie_title,
+  year:movie.year,
+  reviewed:true,
+  categories:[...chosenCategories],
+  updated_at:new Date().toISOString()
+ };
+
+ save();
+
+ if(currentIndex < movies.length-1){
+  currentIndex++;
+  render();
+  $("notice").textContent = "Choice saved. Next movie loaded.";
+ }else{
+  $("notice").textContent = "All movies reviewed!";
+ }
+}
+
+function skip(){
+ if(currentIndex < movies.length-1){
+  currentIndex++;
+  render();
+ }else{
+  $("notice").textContent = "You are at the last movie.";
+ }
+}
+
+function findMovie(){
+ const query = $("search").value.toLowerCase().trim();
+ const filter = $("filter").value;
+
+ const index = movies.findIndex(movie=>{
+  const matches = movie.movie_title.toLowerCase().includes(query);
+  const reviewed = !!selections[movie.movie_id]?.reviewed;
+
+  return matches &&
+   (filter==="all" ||
+    (filter==="done" && reviewed) ||
+    (filter==="pending" && !reviewed));
+ });
+
+ if(index===-1){
+  $("notice").textContent = "No matching movie found.";
+  return;
+ }
+
+ currentIndex=index;
+ render();
+}
+
+function exportProgress(){
+ const output = movies.map(movie=>({
+  ...movie,
+  selection:selections[movie.movie_id] || {
+   reviewed:false,
+   categories:[]
+  }
+ }));
+
+ const blob = new Blob(
+  [JSON.stringify(output,null,2)],
+  {type:"application/json"}
+ );
+
+ const url = URL.createObjectURL(blob);
+ const link = document.createElement("a");
+
+ link.href=url;
+ link.download="kollywood-manual-bgm-selections.json";
+ link.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+$("completeBtn").onclick=saveAndNext;
+$("skipBtn").onclick=skip;
+$("prevBtn").onclick=()=>{
+ if(currentIndex>0){
+  currentIndex--;
+  render();
+ }
+};
+$("nextBtn").onclick=()=>{
+ if(currentIndex<movies.length-1){
+  currentIndex++;
+  render();
+ }
+};
+$("exportBtn").onclick=exportProgress;
+$("search").addEventListener("input",findMovie);
+$("filter").addEventListener("change",findMovie);
+
+async function init(){
+ try{
+  const response=await fetch("../bgm-searches.json");
+  if(!response.ok)throw new Error("Cannot load bgm-searches.json");
+
+  movies=await response.json();
+  selections=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
+
+  render();
+
+ }catch(error){
+  $("movieTitle").textContent="Unable to load movies";
+  $("categories").innerHTML=
+   '<div class="small">Check that bgm-searches.json exists in the project root.</div>';
+  $("notice").textContent=error.message;
+ }
+}
+
+init();
+</script>
+</body>
+</html>

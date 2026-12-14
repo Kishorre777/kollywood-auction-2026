@@ -1687,12 +1687,14 @@ export default function Home() {
                   </div>
                 ) : (
                   <div
-                    className="app-card"
-                    style={{
-                      padding: "8px 14px",
-                      marginBottom: "20px",
-                    }}
-                  >
+  className="app-card"
+  style={{
+    padding: "8px 14px",
+    marginBottom: "20px",
+    maxHeight: "calc(100dvh - 300px)",
+    overflowY: "auto",
+  }}
+>
                     {upcomingMovies.map((movie, index) => (
                       <div
                         key={movie.id}
