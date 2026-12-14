@@ -3,6 +3,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { playGameAudio } from "@/lib/gameAudio";
+import { jsPDF } from "jspdf";
 
 type DatabasePlayer = {
   id: string;
@@ -44,6 +46,8 @@ type PortfolioItem = {
   price: number;
 };
 
+type Tab = "auction" | "squad" | "players" | "more";
+
 const PLAYER_COLORS = [
   "#EF5350",
   "#42A5F5",
@@ -72,7 +76,7 @@ function getErrorMessage(error: unknown): string {
 }
 
 export default function Home() {
-  const [tab, setTab] = useState<"auction" | "teams" | "rules">("auction");
+  const [tab, setTab] = useState<Tab>("auction");
 
   const [myName, setMyName] = useState("Producer 1");
   const [houseName, setHouseName] = useState("My Productions");
@@ -110,6 +114,9 @@ export default function Home() {
 
   const settlementKeyRef = useRef("");
   const advanceKeyRef = useRef("");
+  const introStartKeyRef = useRef("");
+  const resultSoundKeyRef = useRef("");
+  const countdownSoundKeyRef = useRef("");
 
   const isHost = Boolean(
     joined && authUserId && dbHostId && authUserId === dbHostId
@@ -122,6 +129,122 @@ export default function Home() {
   const myPortfolio = myPlayer
     ? portfoliosByPlayer[myPlayer.id] || []
     : [];
+
+
+function downloadMovieListPDF() {
+  const doc = new jsPDF();
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+
+  const gold = [212, 175, 55];
+  const black = [12, 12, 12];
+  const white = [245, 245, 245];
+
+  const productionHouse = myPlayer?.house_name || houseName;
+  const producerName = myPlayer?.display_name || myName;
+
+  const movies = myPortfolio;
+  const totalSpent = movies.reduce(
+    (sum, movie) => sum + Number(movie.price || 0),
+    0
+  );
+  const remainingBudget = Number(myPlayer?.budget ?? 150);
+
+  doc.setFillColor(black[0], black[1], black[2]);
+  doc.rect(0, 0, pageWidth, pageHeight, "F");
+
+  doc.setTextColor(gold[0], gold[1], gold[2]);
+  doc.setFontSize(22);
+  doc.setFont("helvetica", "bold");
+  doc.text("KOLLYWOOD AUCTION 2026", pageWidth / 2, 22, {
+    align: "center",
+  });
+
+  doc.setFontSize(15);
+  doc.text("PRODUCTION HOUSE REPORT", pageWidth / 2, 33, {
+    align: "center",
+  });
+
+  doc.setDrawColor(gold[0], gold[1], gold[2]);
+  doc.line(15, 40, pageWidth - 15, 40);
+
+  doc.setTextColor(white[0], white[1], white[2]);
+  doc.setFontSize(11);
+  doc.text(`Production House: ${productionHouse}`, 15, 52);
+  doc.text(`Producer: ${producerName}`, 15, 61);
+  doc.text(`Date: ${new Date().toLocaleDateString("en-IN")}`, 15, 70);
+
+  let y = 87;
+
+  doc.setTextColor(gold[0], gold[1], gold[2]);
+  doc.setFont("helvetica", "bold");
+  doc.text("NO.", 15, y);
+  doc.text("MOVIE TITLE", 30, y);
+  doc.text("PRICE", pageWidth - 15, y, { align: "right" });
+
+  doc.line(15, y + 3, pageWidth - 15, y + 3);
+  y += 13;
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+
+  if (movies.length === 0) {
+    doc.setTextColor(white[0], white[1], white[2]);
+    doc.text("No movies acquired yet.", 15, y);
+  } else {
+    movies.forEach((movie, index) => {
+      const titleLines = doc.splitTextToSize(movie.title, 115);
+      const rowHeight = Math.max(8, titleLines.length * 5);
+
+      if (y + rowHeight > pageHeight - 55) {
+        doc.addPage();
+        doc.setFillColor(black[0], black[1], black[2]);
+        doc.rect(0, 0, pageWidth, pageHeight, "F");
+        y = 20;
+      }
+
+      doc.setTextColor(white[0], white[1], white[2]);
+      doc.text(String(index + 1), 15, y);
+      doc.text(titleLines, 30, y);
+      doc.text(
+        `Rs. ${Number(movie.price).toFixed(2)}`,
+        pageWidth - 15,
+        y,
+        { align: "right" }
+      );
+
+      y += rowHeight + 5;
+    });
+  }
+
+  if (y + 40 > pageHeight - 15) {
+    doc.addPage();
+    doc.setFillColor(black[0], black[1], black[2]);
+    doc.rect(0, 0, pageWidth, pageHeight, "F");
+    y = 25;
+  }
+
+  y += 8;
+  doc.setDrawColor(gold[0], gold[1], gold[2]);
+  doc.line(15, y, pageWidth - 15, y);
+  y += 12;
+
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(gold[0], gold[1], gold[2]);
+  doc.text(`Total Movies: ${movies.length}`, 15, y);
+  y += 9;
+  doc.text(`Total Spent: Rs. ${totalSpent.toFixed(2)}`, 15, y);
+  y += 9;
+  doc.text(
+    `Remaining Budget: Rs. ${remainingBudget.toFixed(2)}`,
+    15,
+    y
+  );
+
+  doc.save(`${productionHouse.replace(/[^a-z0-9]/gi, "_")}_Movie_List.pdf`);
+}
+
 
   const currentBidder = dbPlayers.find(
     (player) => player.id === auctionState?.current_bidder
@@ -140,26 +263,23 @@ export default function Home() {
     [dbPlayers]
   );
 
-  const remainingSeconds =
-    auctionState?.ends_at
-      ? Math.max(
-          0,
-          Math.ceil(
-            (new Date(auctionState.ends_at).getTime() - currentTime) / 1000
-          )
+  const remainingSeconds = auctionState?.ends_at
+    ? Math.max(
+        0,
+        Math.ceil(
+          (new Date(auctionState.ends_at).getTime() - currentTime) / 1000
         )
-      : 0;
+      )
+    : 0;
 
-  const resultSeconds =
-    auctionState?.result_until
-      ? Math.max(
-          0,
-          Math.ceil(
-            (new Date(auctionState.result_until).getTime() - currentTime) /
-              1000
-          )
+  const resultSeconds = auctionState?.result_until
+    ? Math.max(
+        0,
+        Math.ceil(
+          (new Date(auctionState.result_until).getTime() - currentTime) / 1000
         )
-      : 0;
+      )
+    : 0;
 
   const displayBid =
     auctionState && auctionState.current_bid > 0
@@ -178,6 +298,7 @@ export default function Home() {
     setActiveMovie(null);
     setRoomStatus("lobby");
     setRoom("");
+    setTab("auction");
     setNotice(message);
   }
 
@@ -249,41 +370,42 @@ export default function Home() {
       setDbMyPlayerId(ownPlayer?.id || null);
 
       const state = auctionResult.data as AuctionState | null;
-      setAuctionState(state);
 
-      if (state?.current_room_movie_id) {
-        const { data: lot, error: lotError } = await client
-          .from("room_movies")
-          .select("*")
-          .eq("id", state.current_room_movie_id)
-          .single();
+let nextMovie: ActiveMovie | null = null;
 
-        if (lotError) throw lotError;
+if (state?.current_room_movie_id) {
+  const { data: lot, error: lotError } = await client
+    .from("room_movies")
+    .select("*")
+    .eq("id", state.current_room_movie_id)
+    .single();
 
-        const { data: movie, error: movieError } = await client
-          .from("movies")
-          .select("*")
-          .eq("id", lot.movie_id)
-          .single();
+  if (lotError) throw lotError;
 
-        if (movieError) throw movieError;
+  const { data: movie, error: movieError } = await client
+    .from("movies")
+    .select("*")
+    .eq("id", lot.movie_id)
+    .single();
 
-        setActiveMovie({
-          id: lot.id,
-          movie_id: lot.movie_id,
-          title: movie.title,
-          year: movie.year,
-          genre: movie.genre,
-          game_rating: movie.game_rating,
-          category: lot.category,
-          base_price: Number(lot.base_price),
-          status: lot.status,
-        });
-      } else {
-        setActiveMovie(null);
-      }
+  if (movieError) throw movieError;
 
-      // Fetch every player's portfolio in this room.
+  nextMovie = {
+    id: lot.id,
+    movie_id: lot.movie_id,
+    title: movie.title,
+    year: movie.year,
+    genre: movie.genre,
+    game_rating: movie.game_rating,
+    category: lot.category,
+    base_price: Number(lot.base_price),
+    status: lot.status,
+  };
+}
+
+setActiveMovie(nextMovie);
+setAuctionState(state);
+
       const { data: portfolioRows, error: portfolioError } = await client
         .from("portfolios")
         .select("player_id, room_movie_id, price")
@@ -294,8 +416,8 @@ export default function Home() {
       const portfolioData = portfolioRows || [];
 
       const lotIds = Array.from(
-  new Set(portfolioData.map((item) => item.room_movie_id))
-);
+        new Set(portfolioData.map((item) => item.room_movie_id))
+      );
 
       let lots: { id: string; movie_id: string }[] = [];
 
@@ -310,8 +432,8 @@ export default function Home() {
       }
 
       const movieIds = Array.from(
-  new Set(lots.map((lot) => lot.movie_id))
-);
+        new Set(lots.map((lot) => lot.movie_id))
+      );
 
       let movieRows: { id: string; title: string }[] = [];
 
@@ -397,6 +519,7 @@ export default function Home() {
       await refreshAuctionData(roomData.id, userId);
 
       setJoined(true);
+      setTab("auction");
       setNotice(
         "Room created successfully! Share code " +
           roomData.code +
@@ -465,7 +588,8 @@ export default function Home() {
       await refreshAuctionData(roomData.id, userId);
 
       setJoined(true);
-      setNotice("Successfully joined room " + roomData.code);
+      setTab("auction");
+      setNotice("");
     } catch (error) {
       setNotice("Room joining failed: " + getErrorMessage(error));
     } finally {
@@ -580,9 +704,79 @@ export default function Home() {
     return () => window.clearInterval(interval);
   }, []);
 
+  // Play the SOLD or UNSOLD sound once for each auction result.
+  useEffect(() => {
+    if (
+      roomStatus !== "live" ||
+      auctionState?.phase !== "result" ||
+      !auctionState.result_until ||
+      !auctionState.result_status
+    ) {
+      return;
+    }
+
+    const resultKey =
+      auctionState.current_room_movie_id +
+      ":" +
+      auctionState.result_until;
+
+    if (resultSoundKeyRef.current === resultKey) return;
+
+    resultSoundKeyRef.current = resultKey;
+
+    const soundFile =
+      auctionState.result_status === "sold"
+        ? "/sold.wav"
+        : auctionState.result_status === "unsold"
+          ? "/unsold.wav"
+          : null;
+
+    if (soundFile) {
+      playGameAudio(soundFile, 0.85);
+    }
+  }, [
+    roomStatus,
+    auctionState?.phase,
+    auctionState?.result_status,
+    auctionState?.result_until,
+    auctionState?.current_room_movie_id,
+  ]);
+
+// Play the countdown sound once during the final five seconds.
+useEffect(() => {
+  if (
+    !joined ||
+    roomStatus !== "live" ||
+    auctionState?.phase !== "bidding" ||
+    !auctionState.current_room_movie_id ||
+    !auctionState.ends_at ||
+    remainingSeconds <= 0 ||
+    remainingSeconds > 5
+  ) {
+    return;
+  }
+
+  const countdownKey =
+    auctionState.current_room_movie_id + ":" + auctionState.ends_at;
+
+  if (countdownSoundKeyRef.current === countdownKey) return;
+
+  countdownSoundKeyRef.current = countdownKey;
+
+  playGameAudio("/countdown.wav", 0.85);
+}, [
+  joined,
+  roomStatus,
+  auctionState?.phase,
+  auctionState?.current_room_movie_id,
+  auctionState?.ends_at,
+  remainingSeconds,
+]);
+
   // Settle the current movie when bidding time expires.
   useEffect(() => {
     const client = supabase;
+
     if (
       !client ||
       !joined ||
@@ -632,6 +826,7 @@ export default function Home() {
   // Automatically advance after the five-second result announcement.
   useEffect(() => {
     const client = supabase;
+
     if (
       !client ||
       !joined ||
@@ -680,6 +875,55 @@ export default function Home() {
     refreshAuctionData,
   ]);
 
+  // Automatically start bidding after the four-second movie reveal.
+  useEffect(() => {
+    const client = supabase;
+
+    if (
+      !client ||
+      !joined ||
+      roomStatus !== "live" ||
+      auctionState?.phase !== "intro" ||
+      !auctionState.result_until
+    ) {
+      return;
+    }
+
+    const key =
+      auctionState.current_room_movie_id + ":" + auctionState.result_until;
+
+    if (currentTime < new Date(auctionState.result_until).getTime()) return;
+    if (introStartKeyRef.current === key) return;
+
+    introStartKeyRef.current = key;
+
+    void client
+      .rpc("start_current_lot_bidding", { p_room_code: dbRoomCode })
+      .then(async ({ error }) => {
+        if (error) {
+          console.error("Start bidding:", error.message);
+          introStartKeyRef.current = "";
+          return;
+        }
+
+        if (dbRoomId && authUserId) {
+          await refreshAuctionData(dbRoomId, authUserId);
+        }
+      }, (error) => {
+        console.error("Start bidding request:", getErrorMessage(error));
+        introStartKeyRef.current = "";
+      });
+  }, [
+    currentTime,
+    joined,
+    roomStatus,
+    auctionState,
+    dbRoomCode,
+    dbRoomId,
+    authUserId,
+    refreshAuctionData,
+  ]);
+
   async function handleStartAuction() {
     if (!supabase || !isHost) return;
 
@@ -708,7 +952,7 @@ export default function Home() {
         await refreshAuctionData(dbRoomId, authUserId);
       }
 
-      setNotice("Auction started! Good luck, producers.");
+      setNotice("");
     } catch (error) {
       setNotice("Could not start auction: " + getErrorMessage(error));
     } finally {
@@ -717,10 +961,17 @@ export default function Home() {
   }
 
   async function handlePlaceBid() {
-    if (!supabase || !joined || !activeMovie) return;
+    if (
+      !supabase ||
+      !joined ||
+      !activeMovie ||
+      auctionState?.phase !== "bidding"
+    ) {
+      return;
+    }
 
     setBidding(true);
-    setNotice("Placing your bid...");
+    setNotice("");
 
     try {
       const { data, error } = await supabase.rpc("place_bid", {
@@ -733,7 +984,7 @@ export default function Home() {
         await refreshAuctionData(dbRoomId, authUserId);
       }
 
-      setNotice("Your bid of ₹" + Number(data).toFixed(1) + " Cr is active!");
+      setNotice("");
     } catch (error) {
       setNotice("Bid rejected: " + getErrorMessage(error));
     } finally {
@@ -818,557 +1069,166 @@ export default function Home() {
     }
   }
 
+  const navigation: { id: Tab; label: string; icon: string }[] = [
+    { id: "auction", label: "Auction", icon: "🎬" },
+    { id: "squad", label: "Squad", icon: "🏆" },
+    { id: "players", label: "Players", icon: "👥" },
+    { id: "more", label: "More", icon: "☰" },
+  ];
+
   return (
-    <main className="container">
-      <header
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 12,
-          flexWrap: "wrap",
-          marginBottom: 26,
-        }}
-      >
-        <div>
-          <div
-            className="gold"
-            style={{
-              fontWeight: 900,
-              letterSpacing: 3,
-              fontSize: 12,
-            }}
-          >
-            THE BATTLE OF PRODUCERS
-          </div>
-
-          <h1 style={{ fontSize: 34, margin: "6px 0" }}>
-            KOLLYWOOD <span className="gold">AUCTION 2026</span>
-          </h1>
-
-          <div className="muted">
-            Build your dream Tamil cinema production house.
+    <main className="app-shell">
+      <header className="app-header">
+        <div className="app-brand">
+          <div className="app-brand-mark">KA</div>
+          <div className="app-brand-text">
+            <div className="app-eyebrow">THE BATTLE OF PRODUCERS</div>
+            <div className="app-title">
+              KOLLYWOOD <span>AUCTION</span>
+            </div>
           </div>
         </div>
 
-        <div className="panel" style={{ textAlign: "right" }}>
-          <div className="muted" style={{ fontSize: 12 }}>
-            ROOM CODE
-          </div>
-          <div
-            className="gold"
-            style={{
-              fontSize: 24,
-              fontWeight: 900,
-              letterSpacing: 4,
-            }}
-          >
-            {dbRoomCode || "------"}
-          </div>
-          <div className="muted" style={{ fontSize: 11 }}>
-            {dbRoomCode ? `${dbPlayers.length}/10 players` : "No room joined"}
-          </div>
+        <div className="app-room-chip">
+          <span className="app-room-label">ROOM</span>
+          <strong>{dbRoomCode || "------"}</strong>
         </div>
       </header>
 
-      {!joined && (
-        <section
-          className="panel"
-          style={{
-            marginBottom: 18,
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))",
-            gap: 12,
-            alignItems: "end",
-          }}
-        >
-          <label>
-            <span className="muted">Your producer name</span>
-            <input
-              className="input"
-              value={myName}
-              onChange={(e) => setMyName(e.target.value)}
-              placeholder="Your name"
-              maxLength={30}
-            />
-          </label>
+      {!joined ? (
+        <div className="app-content join-content">
+          <section className="welcome-section">
+            <div className="welcome-kicker">WELCOME, PRODUCER</div>
+            <h1>
+              Build your
+              <br />
+              <span>cinema empire.</span>
+            </h1>
+            <p>
+              Create your production house, compete with friends and build
+              your dream Tamil movie collection.
+            </p>
+          </section>
 
-          <label>
-            <span className="muted">Production house name</span>
-            <input
-              className="input"
-              value={houseName}
-              onChange={(e) => setHouseName(e.target.value)}
-              placeholder="Your studio name"
-              maxLength={40}
-            />
-          </label>
-
-          <button
-            className="btn"
-            onClick={createDatabaseRoom}
-            disabled={roomLoading}
-          >
-            {roomLoading ? "Please wait..." : "Create Room"}
-          </button>
-
-          <label>
-            <span className="muted">Enter friend's room code</span>
-            <input
-              className="input"
-              value={room}
-              onChange={(e) => setRoom(e.target.value.toUpperCase())}
-              placeholder="Example: A1B2C3"
-              maxLength={6}
-            />
-          </label>
-
-          <button
-            className="btn2"
-            onClick={joinDatabaseRoom}
-            disabled={roomLoading}
-          >
-            {roomLoading ? "Please wait..." : "Join Room"}
-          </button>
-        </section>
-      )}
-
-      <div className="notice" style={{ marginBottom: 18 }}>
-        {notice}
-      </div>
-
-      {authUserId && (
-        <section className="panel" style={{ marginBottom: 18 }}>
-          <div className="gold" style={{ fontWeight: 800 }}>
-            Supabase authentication successful
-          </div>
-          <div className="muted" style={{ marginTop: 6 }}>
-            Your player ID: {authUserId}
-          </div>
-          <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
-            {joined
-              ? "You are connected to a database room."
-              : "You have not joined a database room yet."}
-          </div>
-        </section>
-      )}
-
-      {joined && (
-        <section className="panel" style={{ marginBottom: 18 }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: 10,
-              flexWrap: "wrap",
-            }}
-          >
-            <div>
-              <h3 style={{ margin: 0 }}>Your Room: {dbRoomCode}</h3>
-              <div className="muted" style={{ fontSize: 12 }}>
-                Share this code with your friends.
+          <section className="app-card join-card">
+            <div className="section-heading">
+              <span className="section-icon">✦</span>
+              <div>
+                <h2>Enter the auction</h2>
+                <p>Create a new room or join your friends.</p>
               </div>
-              {isHost && (
-                <div className="gold" style={{ fontSize: 12, marginTop: 5 }}>
-                  You are the host.
-                </div>
-              )}
             </div>
 
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button
-                className="btn2"
-                onClick={handleRefreshPlayers}
-                disabled={roomLoading || endingAuction}
-              >
-                Refresh
-              </button>
+            <label className="app-field">
+              <span>Producer name</span>
+              <input
+                className="input"
+                value={myName}
+                onChange={(e) => setMyName(e.target.value)}
+                placeholder="Your name"
+                maxLength={30}
+              />
+            </label>
 
-              {isHost && (
-                <button
-                  className="btn2"
-                  onClick={handleEndAuction}
-                  disabled={endingAuction || roomLoading}
-                  style={{ borderColor: "#ef4444", color: "#ef4444" }}
-                >
-                  {endingAuction ? "Ending Room..." : "End Auction"}
-                </button>
-              )}
-            </div>
-          </div>
+            <label className="app-field">
+              <span>Production house</span>
+              <input
+                className="input"
+                value={houseName}
+                onChange={(e) => setHouseName(e.target.value)}
+                placeholder="Your studio name"
+                maxLength={40}
+              />
+            </label>
 
-          <div className="grid" style={{ marginTop: 16 }}>
-            {dbPlayers.map((player, index) => {
-              const color = playerColor(index);
-
-              return (
-                <div
-                  className="player"
-                  key={player.id}
-                  style={{
-                    borderTop: `3px solid ${color}`,
-                  }}
-                >
-                  <div style={{ color, fontWeight: 900 }}>
-                    Player {index + 1}
-                    {player.user_id === dbHostId ? " · HOST" : ""}
-                  </div>
-                  <div style={{ color, fontWeight: 800 }}>
-                    {player.display_name}
-                  </div>
-                  <div className="muted">{player.house_name}</div>
-                  <div className="stat">
-                    ₹{Number(player.budget).toFixed(1)} Cr
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="muted" style={{ marginTop: 12, fontSize: 12 }}>
-            {dbPlayers.length === 10
-              ? "All 10 production houses have joined."
-              : `${10 - dbPlayers.length} player slots remaining.`}
-          </div>
-        </section>
-      )}
-
-      <nav
-        style={{
-          display: "flex",
-          gap: 8,
-          flexWrap: "wrap",
-          marginBottom: 18,
-        }}
-      >
-        {(["auction", "teams", "rules"] as const).map((t) => (
-          <button
-            key={t}
-            className={tab === t ? "btn" : "btn2"}
-            onClick={() => setTab(t)}
-          >
-            {t === "auction"
-              ? "Live Auction"
-              : t === "teams"
-                ? "Production Houses"
-                : "Rules"}
-          </button>
-        ))}
-      </nav>
-
-      {tab === "auction" && (
-        <div
-          className="grid"
-          style={{
-            gridTemplateColumns: "minmax(0,1.7fr) minmax(260px,1fr)",
-          }}
-        >
-          <section className="panel">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: 8,
-                flexWrap: "wrap",
-              }}
+            <button
+              className="btn app-primary-button"
+              onClick={createDatabaseRoom}
+              disabled={roomLoading}
             >
-              <span className="pill">
-                {roomStatus === "live"
-                  ? auctionState?.phase === "result"
-                    ? "RESULT ANNOUNCEMENT"
-                    : "LIVE AUCTION"
-                  : roomStatus === "finished"
-                    ? "AUCTION FINISHED"
-                    : "AUCTION LOBBY"}
-              </span>
+              {roomLoading ? "Creating room..." : "CREATE A ROOM"}
+            </button>
 
-              {activeMovie && (
-                <span className="pill">
-                  {activeMovie.year} · {activeMovie.genre}
-                </span>
-              )}
+            <div className="join-divider">
+              <span>OR JOIN YOUR FRIENDS</span>
             </div>
 
-            {roomStatus === "lobby" && (
-              <div style={{ marginTop: 22 }}>
-                <h2>Auction is ready to begin</h2>
-                <p className="muted">
-                  The host can start the auction whenever the players are ready.
-                  You do not need to wait for all 10 players.
-                </p>
+            <label className="app-field">
+              <span>Room code</span>
+              <input
+                className="input room-code-input"
+                value={room}
+                onChange={(e) => setRoom(e.target.value.toUpperCase())}
+                placeholder="ENTER CODE"
+                maxLength={6}
+              />
+            </label>
 
-                {isHost ? (
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: 10,
-                      flexWrap: "wrap",
-                      alignItems: "end",
-                      marginTop: 18,
-                    }}
-                  >
-                    <label>
-                      <span className="muted">Bidding timer (seconds)</span>
-                      <input
-                        className="input"
-                        type="number"
-                        min={5}
-                        max={300}
-                        value={timerInput}
-                        onChange={(e) => setTimerInput(e.target.value)}
-                      />
-                    </label>
+            <button
+              className="btn2 app-secondary-button"
+              onClick={joinDatabaseRoom}
+              disabled={roomLoading}
+            >
+              {roomLoading ? "Joining room..." : "JOIN ROOM"}
+            </button>
+          </section>
 
-                    <button
-                      className="btn"
-                      onClick={handleStartAuction}
-                      disabled={startingAuction}
-                    >
-                      {startingAuction ? "Starting..." : "Start Auction"}
-                    </button>
-                  </div>
-                ) : (
-                  <p className="gold">Waiting for the host to start...</p>
-                )}
-              </div>
-            )}
+          <div className="join-footer">
+            <span>UP TO 20 PRODUCTION HOUSES</span>
+            <span>₹150 CR STARTING BUDGET</span>
+          </div>
 
-            {roomStatus === "live" && activeMovie && auctionState && (
-              <>
-                <div className="movie-poster" style={{ marginTop: 16 }}>
-                  {activeMovie.title}
-                </div>
+          {notice && <div className="notice app-notice">{notice}</div>}
+        </div>
+      ) : (
+        <>
+          <div className="app-session-strip">
+            <div className="session-status">
+              <span
+                className={`status-dot ${
+                  roomStatus === "live" ? "is-live" : ""
+                }`}
+              />
+              {roomStatus === "live"
+                ? "LIVE AUCTION"
+                : roomStatus === "finished"
+                  ? "AUCTION FINISHED"
+                  : "WAITING ROOM"}
+            </div>
 
-                <h2 style={{ fontSize: 28, marginBottom: 4 }}>
-                  {activeMovie.title}
-                </h2>
+            <div className="session-player-count">
+              {dbPlayers.length}/20 PLAYERS
+            </div>
+          </div>
 
-                <div className="muted">
-                  {activeMovie.category} · Game rating{" "}
-                  {activeMovie.game_rating}/100
-                </div>
+          <div className="app-content">
+            {tab === "auction" && (
+              <section className="screen screen-auction">
+                {roomStatus === "lobby" && (
+                  <div className="app-card lobby-card">
+                    <div className="lobby-emblem">🎬</div>
+                    <div className="welcome-kicker">THE AUCTION FLOOR</div>
+                    <h2>Ready for the big show?</h2>
+                    <p>
+                      The host can start the auction whenever everyone is
+                      ready. You do not need to wait for all 20 players.
+                    </p>
 
-                {auctionState.phase === "result" ? (
-                  <div
-                    style={{
-                      marginTop: 24,
-                      padding: 24,
-                      textAlign: "center",
-                      borderRadius: 14,
-                      border:
-                        auctionState.result_status === "sold"
-                          ? "2px solid #22c55e"
-                          : "2px solid #ef4444",
-                      background:
-                        auctionState.result_status === "sold"
-                          ? "rgba(34,197,94,0.10)"
-                          : "rgba(239,68,68,0.10)",
-                    }}
-                  >
-                    {auctionState.result_status === "sold" ? (
-                      <>
-                        <div
-                          style={{
-                            fontSize: 15,
-                            fontWeight: 900,
-                            color: "#22c55e",
-                            letterSpacing: 3,
-                          }}
-                        >
-                          🎉 MOVIE SOLD!
-                        </div>
-
-                        <h2 style={{ fontSize: 27, margin: "14px 0" }}>
-                          {activeMovie.title}
-                        </h2>
-
-                        <div className="muted">SOLD TO</div>
-
-                        <div
-                          style={{
-                            fontSize: 23,
-                            fontWeight: 900,
-                            color: playerColor(
-                              dbPlayers.findIndex(
-                                (p) => p.id === auctionState.result_player_id
-                              )
-                            ),
-                            marginTop: 6,
-                          }}
-                        >
-                          {resultPlayer?.house_name || "Winning Production House"}
-                        </div>
-
-                        <div
-                          style={{
-                            fontSize: 16,
-                            marginTop: 5,
-                            fontWeight: 700,
-                          }}
-                        >
-                          {resultPlayer?.display_name || "Winning producer"}
-                        </div>
-
-                        <div
-                          style={{
-                            fontSize: 34,
-                            fontWeight: 900,
-                            color: "#22c55e",
-                            marginTop: 14,
-                          }}
-                        >
-                          ₹{Number(auctionState.result_price || 0).toFixed(1)} Cr
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <div
-                          style={{
-                            fontSize: 15,
-                            fontWeight: 900,
-                            color: "#ef4444",
-                            letterSpacing: 3,
-                          }}
-                        >
-                          MOVIE UNSOLD
-                        </div>
-
-                        <h2 style={{ fontSize: 27, margin: "14px 0" }}>
-                          {activeMovie.title}
-                        </h2>
-
-                        <p className="muted">
-                          No valid bids were received for this movie.
-                        </p>
-                      </>
-                    )}
-
-                    <div
-                      style={{
-                        marginTop: 22,
-                        paddingTop: 14,
-                        borderTop: "1px solid rgba(148,163,184,0.25)",
-                      }}
-                    >
-                      <div className="muted">
-                        NEXT MOVIE STARTING IN
+                    <div className="lobby-stats">
+                      <div>
+                        <strong>{dbPlayers.length}/20</strong>
+                        <span>PRODUCERS</span>
                       </div>
-                      <div
-                        style={{
-                          fontSize: 30,
-                          fontWeight: 900,
-                          marginTop: 4,
-                          fontVariantNumeric: "tabular-nums",
-                        }}
-                      >
-                        {resultSeconds}s
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <div
-                      className="grid"
-                      style={{
-                        gridTemplateColumns: "repeat(2,minmax(0,1fr))",
-                        marginTop: 20,
-                      }}
-                    >
-                      <div className="player">
-                        <div className="muted">BASE PRICE</div>
-                        <div className="stat">
-                          ₹{activeMovie.base_price.toFixed(1)} Cr
-                        </div>
-                      </div>
-
-                      <div className="player">
-                        <div className="muted">CURRENT BID</div>
-                        <div className="stat gold">
-                          ₹{displayBid.toFixed(1)} Cr
-                        </div>
+                      <div>
+                        <strong>₹150 Cr</strong>
+                        <span>STARTING BUDGET</span>
                       </div>
                     </div>
 
-                    <div
-                      className="player"
-                      style={{ marginTop: 12, textAlign: "center" }}
-                    >
-                      <div className="muted">TIME REMAINING</div>
-                      <div
-                        className="stat gold"
-                        style={{
-                          fontSize: 38,
-                          fontVariantNumeric: "tabular-nums",
-                        }}
-                      >
-                        {remainingSeconds}s
-                      </div>
-                      <div className="muted">
-                        {remainingSeconds === 0
-                          ? "Settling this movie..."
-                          : "Bidding is open"}
-                      </div>
-                    </div>
-
-                    <div style={{ marginTop: 14 }}>
-                      <div className="muted">HIGHEST BIDDER</div>
-                      <div
-                        style={{
-                          fontWeight: 900,
-                          color: currentBidder
-                            ? playerColor(
-                                dbPlayers.findIndex(
-                                  (p) => p.id === currentBidder.id
-                                )
-                              )
-                            : "inherit",
-                        }}
-                      >
-                        {currentBidder
-                          ? `${currentBidder.house_name} (${currentBidder.display_name})`
-                          : "No bids yet"}
-                      </div>
-                    </div>
-
-                    <button
-                      className="btn"
-                      onClick={handlePlaceBid}
-                      disabled={
-                        bidding ||
-                        remainingSeconds <= 0 ||
-                        !myPlayer ||
-                        myPortfolio.length >= 15 ||
-                        !activeMovie
-                      }
-                      style={{ width: "100%", marginTop: 20 }}
-                    >
-                      {bidding
-                        ? "Placing bid..."
-                        : `BID ₹${displayBid.toFixed(1)} Cr`}
-                    </button>
-
-                    <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>
-                      {auctionState.current_bid > 0
-                        ? "Next bid increases by ₹0.5 Cr."
-                        : "Your first bid starts at the movie's base price."}
-                    </div>
-
-                    {isHost && (
-                      <div
-                        className="player"
-                        style={{
-                          marginTop: 20,
-                          display: "flex",
-                          gap: 10,
-                          flexWrap: "wrap",
-                          alignItems: "end",
-                        }}
-                      >
-                        <label>
-                          <span className="muted">
-                            Change timer (5–300 seconds)
-                          </span>
+                    {isHost ? (
+                      <div className="host-start-controls">
+                        <label className="app-field">
+                          <span>Bidding timer (5–300 seconds)</span>
                           <input
                             className="input"
                             type="number"
@@ -1380,118 +1240,450 @@ export default function Home() {
                         </label>
 
                         <button
-                          className="btn2"
-                          onClick={handleChangeTimer}
-                          disabled={changingTimer}
+                          className="btn app-primary-button"
+                          onClick={handleStartAuction}
+                          disabled={startingAuction}
                         >
-                          {changingTimer ? "Updating..." : "Update Timer"}
+                          {startingAuction ? "STARTING..." : "START AUCTION"}
                         </button>
                       </div>
+                    ) : (
+                      <div className="waiting-host">
+                        Waiting for the host to start the auction...
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {roomStatus === "live" && activeMovie && auctionState && (
+                  <>
+
+                    <div className="auction-topline">
+                      <span className="live-indicator">
+                        <span className="status-dot is-live" />
+                        {auctionState.phase === "result"
+                          ? "RESULT ANNOUNCEMENT"
+                          : auctionState.phase === "intro"
+                            ? "NEXT MOVIE REVEAL"
+                            : "BIDDING LIVE"}
+                      </span>
+                      <span className="round-label">
+                        ROUND {auctionState.round || 1}
+                      </span>
+                    </div>
+
+                    <div
+                      className={`movie-poster app-movie-poster ${
+                        auctionState.phase === "intro" ? "intro-poster" : ""
+                      }`}
+                      style={{
+                        position: "relative",
+                        overflow: "hidden",
+                        background: "#080808",
+                      }}
+                    >
+                      <img
+                        key={activeMovie.movie_id}
+                        src={`/posters/${activeMovie.movie_id}.jpg`}
+                        alt={`${activeMovie.title} movie poster`}
+                        onError={(event) => {
+                          const image = event.currentTarget;
+
+                          if (image.src.endsWith(".jpg")) {
+                            image.src = `/posters/${activeMovie.movie_id}.webp`;
+                          } else {
+                            image.style.display = "none";
+                          }
+                        }}
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "contain",
+                          zIndex: 2,
+                        }}
+                      />
+                    </div>
+
+                    <div
+                      className={`movie-details-row ${
+                        auctionState.phase === "intro" ? "intro-details" : ""
+                      }`}
+                    >
+                      <div>
+                        <h2 className="auction-movie-title">
+                          {activeMovie.title}
+                        </h2>
+                      </div>
+                      <span className="pill">{activeMovie.year}</span>
+                    </div>
+
+                    {auctionState.phase === "result" ? (
+                      <div
+                        className={`result-card ${
+                          auctionState.result_status === "sold"
+                            ? "result-sold"
+                            : "result-unsold"
+                        }`}
+                      >
+                        {auctionState.result_status === "sold" ? (
+                          <>
+                            <div className="result-kicker">🎉 HAMMER FALLS</div>
+                            <h2>MOVIE SOLD!</h2>
+                            <div className="result-divider" />
+                            <span className="result-small-label">SOLD TO</span>
+                            <strong className="result-house">
+                              {resultPlayer?.house_name ||
+                                "Winning Production House"}
+                            </strong>
+                            <span className="result-producer">
+                              {resultPlayer?.display_name || "Winning producer"}
+                            </span>
+                            <div className="result-price">
+                              ₹
+                              {Number(
+                                auctionState.result_price || 0
+                              ).toFixed(1)}{" "}
+                              Cr
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="result-kicker">AUCTION RESULT</div>
+                            <h2>MOVIE UNSOLD</h2>
+                            <div className="result-divider" />
+                            <p>No valid bids were received for this movie.</p>
+                          </>
+                        )}
+
+                        <div className="result-countdown">
+                          <span>NEXT MOVIE STARTING IN</span>
+                          <strong>{resultSeconds}s</strong>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="bid-metrics">
+                          <div
+                            className={`metric-card ${
+                              auctionState.phase === "intro"
+                                ? "intro-base-price"
+                                : ""
+                            }`}
+                          >
+                            <span>BASE PRICE</span>
+                            <strong>
+                              ₹{activeMovie.base_price.toFixed(1)} Cr
+                            </strong>
+                          </div>
+
+                          <div
+                            className={`metric-card metric-highlight ${
+                              auctionState.phase === "intro"
+                                ? "intro-current-bid"
+                                : ""
+                            }`}
+                          >
+                            <span>CURRENT BID</span>
+                            <strong>₹{displayBid.toFixed(1)} Cr</strong>
+                          </div>
+                        </div>
+
+                        <div
+                          className={`timer-card ${
+                            auctionState.phase === "intro" ? "intro-timer" : ""
+                          }`}
+                        >
+                          <span className="timer-label">
+                            {auctionState.phase === "intro"
+                              ? "GET READY"
+                              : "TIME REMAINING"}
+                          </span>
+
+                          <strong
+                            className={`timer-value ${
+                              auctionState.phase === "intro"
+                                ? ""
+                                : remainingSeconds > 0 && remainingSeconds <= 5
+                                  ? "timer-urgent"
+                                  : ""
+                            }`}
+                          >
+                            {auctionState.phase === "intro"
+                              ? resultSeconds
+                              : remainingSeconds}
+                            <small>s</small>
+                          </strong>
+
+                          <span className="timer-caption">
+                            {auctionState.phase === "intro"
+                              ? "Bidding opens shortly..."
+                              : remainingSeconds === 0
+                                ? "Settling this movie..."
+                                : "Bidding is open"}
+                          </span>
+                        </div>
+
+                        <div
+                          className={`highest-bidder ${
+                            auctionState.phase === "intro"
+                              ? "intro-bidder"
+                              : ""
+                          }`}
+                        >
+                          <span className="highest-bidder-icon">♛</span>
+                          <div>
+                            <span>HIGHEST BIDDER</span>
+                            <strong
+                              style={{
+                                color: currentBidder
+                                  ? playerColor(
+                                      dbPlayers.findIndex(
+                                        (p) => p.id === currentBidder.id
+                                      )
+                                    )
+                                  : "inherit",
+                              }}
+                            >
+                              {currentBidder
+                                ? `${currentBidder.house_name} (${currentBidder.display_name})`
+                                : "No bids yet"}
+                            </strong>
+                          </div>
+                        </div>
+
+                        <button
+                          className={`btn app-bid-button ${
+                            auctionState.phase === "intro"
+                              ? "intro-bid-button"
+                              : ""
+                          }`}
+                          onClick={handlePlaceBid}
+                          disabled={
+                            auctionState.phase !== "bidding" ||
+                            bidding ||
+                            remainingSeconds <= 0 ||
+                            !myPlayer ||
+                            myPortfolio.length >= 15 ||
+                            !activeMovie
+                          }
+                        >
+                          {auctionState.phase === "intro"
+                            ? "GET READY"
+                            : bidding
+                              ? "PLACING BID..."
+                              : `BID ₹${displayBid.toFixed(1)} Cr`}
+                        </button>
+
+                        <div
+                          className={`bid-hint ${
+                            auctionState.phase === "intro" ? "intro-hint" : ""
+                          }`}
+                        >
+                          {auctionState.phase === "intro"
+                            ? "The auction will open automatically."
+                            : auctionState.current_bid > 0
+                              ? "Next bid increases by ₹0.5 Cr."
+                              : "Your first bid starts at the movie's base price."}
+                        </div>
+                      </>
                     )}
                   </>
                 )}
-              </>
+
+                {roomStatus === "live" && !activeMovie && (
+                  <div className="app-card empty-state">
+                    <div className="loading-symbol">✦</div>
+                    <h2>Loading current movie...</h2>
+                    <p>Please wait while the auction updates.</p>
+                  </div>
+                )}
+
+                {roomStatus === "finished" && (
+                  <div className="app-card empty-state">
+                    <div className="lobby-emblem">🏆</div>
+                    <h2>Auction completed!</h2>
+                    <p>
+                      There are no more available movies in this auction.
+                    </p>
+                    <button
+                      className="btn2 app-secondary-button"
+                      onClick={() => setTab("players")}
+                    >
+                      VIEW FINAL LEADERBOARD
+                    </button>
+                  </div>
+                )}
+              </section>
             )}
 
-            {roomStatus === "live" && !activeMovie && (
-              <div style={{ marginTop: 20 }}>
-                <h2>Loading current movie...</h2>
-              </div>
-            )}
-
-            {roomStatus === "finished" && (
-              <div style={{ marginTop: 22 }}>
-                <h2>Auction completed!</h2>
-                <p className="muted">
-                  There are no more available movies in this auction.
-                </p>
-              </div>
-            )}
-
-            {!joined && (
-              <div style={{ marginTop: 22 }}>
-                <h2>Welcome, Producer!</h2>
-                <p className="muted">
-                  Create a room or join your friends to enter the auction.
-                </p>
-              </div>
-            )}
-          </section>
-
-          <aside className="panel">
-            <h3 style={{ marginTop: 0 }}>Your production house</h3>
-
-            <div className="muted">
-              {joined
-                ? myPlayer?.house_name || houseName
-                : "Join a room to get started"}
-            </div>
-
-            {myPlayerIndex >= 0 && (
-              <div
-                style={{
-                  fontWeight: 900,
-                  color: playerColor(myPlayerIndex),
-                  marginTop: 5,
-                }}
-              >
-                {myPlayer?.display_name}
-              </div>
-            )}
-
-            <div
-              className="grid"
-              style={{
-                gridTemplateColumns: "1fr 1fr",
-                marginTop: 14,
-              }}
-            >
-              <div className="player">
-                <div className="muted">BALANCE</div>
-                <div className="stat gold">
-                  ₹{Number(myPlayer?.budget ?? 150).toFixed(1)} Cr
+            {tab === "squad" && (
+              <section className="screen">
+                <div className="screen-heading">
+                  <div className="welcome-kicker">YOUR CINEMA EMPIRE</div>
+                  <h1>My Squad</h1>
+                  <p>Your production house and acquired movie collection.</p>
                 </div>
-              </div>
 
-              <div className="player">
-                <div className="muted">MOVIES</div>
-                <div className="stat">{myPortfolio.length}/15</div>
-              </div>
-            </div>
-
-            <h4>My portfolio</h4>
-
-            {myPortfolio.length === 0 ? (
-              <div className="muted">No movies acquired yet.</div>
-            ) : (
-              myPortfolio.map((item, index) => (
-                <div
-                  key={`${item.title}-${index}`}
-                  style={{
-                    padding: "8px 0",
-                    borderBottom: "1px solid #293449",
-                  }}
-                >
-                  <div>{item.title}</div>
-                  <div className="muted">
-                    ₹{item.price.toFixed(1)} Cr
+                <div className="app-card squad-profile">
+                  <div className="squad-avatar">🏆</div>
+                  <div className="squad-name">
+                    <span>PRODUCTION HOUSE</span>
+                    <h2>{myPlayer?.house_name || houseName}</h2>
+                    <p>
+                      {myPlayer?.display_name || myName}
+                      {isHost ? " · HOST" : ""}
+                    </p>
                   </div>
                 </div>
-              ))
+
+                <div className="squad-stats">
+                  <div className="metric-card">
+                    <span>REMAINING BALANCE</span>
+                    <strong className="gold">
+                      ₹{Number(myPlayer?.budget ?? 150).toFixed(1)} Cr
+                    </strong>
+                  </div>
+                  <div className="metric-card">
+                    <span>MOVIES ACQUIRED</span>
+                    <strong>{myPortfolio.length}/15</strong>
+                  </div>
+                </div>
+
+                <div className="app-card collection-card">
+                  <div className="collection-heading">
+                    <h2>My Collection</h2>
+                    <span>{myPortfolio.length} MOVIES</span>
+                  </div>
+
+                  {myPortfolio.length === 0 ? (
+                    <div className="empty-collection">
+                      <span>🎞️</span>
+                      <strong>Your collection is empty</strong>
+                      <p>Win movies in the live auction to build your squad.</p>
+                      <button
+                        className="btn2"
+                        onClick={() => setTab("auction")}
+                      >
+                        GO TO AUCTION
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="collection-list">
+                      {myPortfolio.map((item, index) => (
+                        <div
+                          className="collection-item"
+                          key={`${item.title}-${index}`}
+                        >
+                          <div className="collection-number">
+                            {String(index + 1).padStart(2, "0")}
+                          </div>
+                          <div className="collection-movie">
+                            <strong>{item.title}</strong>
+                            <span>ACQUIRED MOVIE</span>
+                          </div>
+                          <b>₹{item.price.toFixed(1)} Cr</b>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <button
+  className="btn app-primary-button"
+  onClick={downloadMovieListPDF}
+  type="button"
+>
+  DOWNLOAD MOVIE LIST (PDF)
+</button>
+              </section>
             )}
-          </aside>
-        </div>
-      )}
 
-      {tab === "teams" && (
-        <section className="panel">
-          <h2>Production Houses</h2>
+            {tab === "players" && (
+              <section className="screen">
+                <div className="screen-heading">
+                  <div className="welcome-kicker">THE COMPETITION</div>
+                  <h1>Production Houses</h1>
+                  <p>
+                    See every producer, their remaining budget and movie
+                    collection.
+                  </p>
+                </div>
 
-          {dbPlayers.length === 0 ? (
-            <div className="muted">Join a room to see its players.</div>
-          ) : (
-            <>
-              <div className="grid">
+                <div className="players-summary">
+                  <div>
+                    <strong>{dbPlayers.length}</strong>
+                    <span>PLAYERS</span>
+                  </div>
+                  <div>
+                    <strong>20</strong>
+                    <span>MAXIMUM</span>
+                  </div>
+                  <div>
+                    <strong>
+                      {dbPlayers.reduce(
+                        (sum, player) =>
+                          sum + (portfoliosByPlayer[player.id] || []).length,
+                        0
+                      )}
+                    </strong>
+                    <span>MOVIES SOLD</span>
+                  </div>
+                </div>
+
+                <div className="leaderboard-card app-card">
+                  <div className="collection-heading">
+                    <h2>Budget Leaderboard</h2>
+                    <span>REMAINING BUDGET</span>
+                  </div>
+
+                  {leaderboard.length === 0 ? (
+                    <p className="muted">No players have joined yet.</p>
+                  ) : (
+                    leaderboard.map((player, index) => {
+                      const originalIndex = dbPlayers.findIndex(
+                        (p) => p.id === player.id
+                      );
+
+                      return (
+                        <div className="leaderboard-row" key={player.id}>
+                          <div className="leaderboard-rank">
+                            {index === 0
+                              ? "👑"
+                              : String(index + 1).padStart(2, "0")}
+                          </div>
+                          <div
+                            className="leaderboard-avatar"
+                            style={{
+                              borderColor: playerColor(originalIndex),
+                              color: playerColor(originalIndex),
+                            }}
+                          >
+                            {player.house_name.slice(0, 1).toUpperCase()}
+                          </div>
+                          <div className="leaderboard-player">
+                            <strong>{player.house_name}</strong>
+                            <span>
+                              {player.display_name}
+                              {player.user_id === authUserId ? " · YOU" : ""}
+                              {player.user_id === dbHostId ? " · HOST" : ""}
+                            </span>
+                          </div>
+                          <div className="leaderboard-budget">
+                            ₹{Number(player.budget).toFixed(1)}
+                            <small>Cr</small>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                <div className="screen-subheading">
+                  <h2>All Production Houses</h2>
+                  <span>{dbPlayers.length} REGISTERED</span>
+                </div>
+
                 {dbPlayers.map((player, index) => {
                   const color = playerColor(index);
                   const portfolio = portfoliosByPlayer[player.id] || [];
@@ -1501,164 +1693,253 @@ export default function Home() {
                   );
 
                   return (
-                    <div
-                      className="player"
-                      key={player.id}
-                      style={{
-                        borderTop: `3px solid ${color}`,
-                        marginBottom: 12,
-                      }}
-                    >
-                      <div style={{ color, fontWeight: 900 }}>
-                        #{index + 1} {player.house_name}
-                      </div>
-
-                      <div style={{ color, fontWeight: 800 }}>
-                        {player.display_name}
-                        {player.user_id === dbHostId ? " · HOST" : ""}
-                        {player.user_id === authUserId ? " · YOU" : ""}
-                      </div>
-
-                      <div
-                        className="grid"
-                        style={{
-                          gridTemplateColumns: "repeat(2,minmax(0,1fr))",
-                          marginTop: 12,
-                        }}
-                      >
-                        <div>
-                          <div className="muted">BALANCE</div>
-                          <div className="stat gold">
-                            ₹{Number(player.budget).toFixed(1)} Cr
-                          </div>
+                    <div className="app-card player-detail-card" key={player.id}>
+                      <div className="player-detail-top">
+                        <div
+                          className="player-detail-avatar"
+                          style={{ background: color }}
+                        >
+                          {player.house_name.slice(0, 1).toUpperCase()}
                         </div>
-
-                        <div>
-                          <div className="muted">MOVIES</div>
-                          <div className="stat">
-                            {portfolio.length}/15
-                          </div>
+                        <div className="player-detail-name">
+                          <strong>{player.house_name}</strong>
+                          <span>
+                            {player.display_name}
+                            {player.user_id === dbHostId ? " · HOST" : ""}
+                            {player.user_id === authUserId ? " · YOU" : ""}
+                          </span>
+                        </div>
+                        <div className="player-detail-balance">
+                          ₹{Number(player.budget).toFixed(1)} Cr
                         </div>
                       </div>
 
-                      <div className="muted" style={{ marginTop: 8 }}>
-                        Total spent: ₹{totalSpent.toFixed(1)} Cr
+                      <div className="player-detail-stats">
+                        <span>{portfolio.length}/15 movies</span>
+                        <span>Spent ₹{totalSpent.toFixed(1)} Cr</span>
                       </div>
 
-                      <div
-                        style={{
-                          marginTop: 14,
-                          paddingTop: 10,
-                          borderTop: "1px solid #293449",
-                        }}
-                      >
-                        <div style={{ fontWeight: 800, marginBottom: 8 }}>
-                          Movie Collection
-                        </div>
-
-                        {portfolio.length === 0 ? (
-                          <div className="muted">
-                            No movies acquired yet.
-                          </div>
-                        ) : (
-                          portfolio.map((item, movieIndex) => (
+                      {portfolio.length > 0 && (
+                        <div className="player-movie-list">
+                          {portfolio.map((item, movieIndex) => (
                             <div
                               key={`${item.title}-${movieIndex}`}
-                              style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                gap: 10,
-                                padding: "7px 0",
-                                borderBottom: "1px solid #293449",
-                              }}
+                              className="player-movie-row"
                             >
                               <span>{item.title}</span>
-                              <b style={{ whiteSpace: "nowrap" }}>
-                                ₹{item.price.toFixed(1)} Cr
-                              </b>
+                              <b>₹{item.price.toFixed(1)} Cr</b>
                             </div>
-                          ))
-                        )}
-                      </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
-              </div>
+              </section>
+            )}
 
-              <h3>Leaderboard · Remaining Budget</h3>
+            {tab === "more" && (
+              <section className="screen">
+                <div className="screen-heading">
+                  <div className="welcome-kicker">GAME INFORMATION</div>
+                  <h1>More</h1>
+                  <p>Room settings, host controls and auction rules.</p>
+                </div>
 
-              {leaderboard.map((player, index) => {
-                const originalIndex = dbPlayers.findIndex(
-                  (p) => p.id === player.id
-                );
-
-                return (
-                  <div
-                    key={player.id}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      padding: 8,
-                      borderBottom: "1px solid #293449",
-                    }}
-                  >
-                    <span
-                      style={{
-                        color: playerColor(originalIndex),
-                        fontWeight: 800,
-                      }}
-                    >
-                      {index + 1}. {player.house_name}
-                    </span>
-
-                    <b>₹{Number(player.budget).toFixed(1)} Cr</b>
+                <div className="app-card room-management-card">
+                  <div className="collection-heading">
+                    <h2>Room Management</h2>
+                    <span>{isHost ? "HOST" : "PLAYER"}</span>
                   </div>
-                );
-              })}
-            </>
-          )}
-        </section>
+
+                  <div className="room-code-display">
+                    <span>YOUR ROOM CODE</span>
+                    <strong>{dbRoomCode}</strong>
+                    <small>Share this code with your friends.</small>
+                  </div>
+
+                  <div className="room-management-stats">
+                    <div>
+                      <span>PLAYERS</span>
+                      <strong>{dbPlayers.length}/20</strong>
+                    </div>
+                    <div>
+                      <span>ROOM STATUS</span>
+                      <strong>{roomStatus.toUpperCase()}</strong>
+                    </div>
+                  </div>
+
+                  {isHost && (
+                    <div className="host-controls">
+                      <h3>Host Controls</h3>
+
+                      <label className="app-field">
+                        <span>Bidding timer (5–300 seconds)</span>
+                        <input
+                          className="input"
+                          type="number"
+                          min={5}
+                          max={300}
+                          value={timerInput}
+                          onChange={(e) => setTimerInput(e.target.value)}
+                        />
+                      </label>
+
+                      {roomStatus === "lobby" && (
+                        <button
+                          className="btn app-primary-button"
+                          onClick={handleStartAuction}
+                          disabled={startingAuction}
+                        >
+                          {startingAuction
+                            ? "STARTING..."
+                            : "START AUCTION"}
+                        </button>
+                      )}
+
+                      {roomStatus === "live" && (
+                        <button
+                          className="btn2 app-secondary-button"
+                          onClick={handleChangeTimer}
+                          disabled={changingTimer}
+                        >
+                          {changingTimer
+                            ? "UPDATING..."
+                            : "UPDATE BIDDING TIMER"}
+                        </button>
+                      )}
+
+                      <button
+                        className="btn2 app-secondary-button"
+                        onClick={handleEndAuction}
+                        disabled={endingAuction || roomLoading}
+                        style={{
+                          borderColor: "#ef4444",
+                          color: "#ff7777",
+                        }}
+                      >
+                        {endingAuction ? "ENDING ROOM..." : "END AUCTION"}
+                      </button>
+                    </div>
+                  )}
+
+                  {!isHost && (
+                    <div className="waiting-host">
+                      Only the room host can manage auction settings.
+                    </div>
+                  )}
+
+                  <button
+                    className="btn2 app-secondary-button"
+                    onClick={handleRefreshPlayers}
+                    disabled={roomLoading || endingAuction}
+                  >
+                    REFRESH ROOM INFORMATION
+                  </button>
+                </div>
+
+                <div className="app-card rules-card">
+                  <div className="collection-heading">
+                    <h2>Auction Rules</h2>
+                    <span>HOW TO PLAY</span>
+                  </div>
+
+                  <ul className="rules-list">
+                    <li>Up to 20 production houses can join a room.</li>
+                    <li>Each production house starts with ₹150 crore.</li>
+                    <li>The host can start with fewer than 20 players.</li>
+                    <li>Each house can acquire up to 15 movies.</li>
+                    <li>The first bid starts at the movie's base price.</li>
+                    <li>Bid increments are ₹0.5 crore.</li>
+                    <li>The timer resets after every valid bid.</li>
+                    <li>
+                      Movies are automatically sold or marked unsold when time
+                      expires.
+                    </li>
+                    <li>
+                      The result announcement and transition take five seconds
+                      in total.
+                    </li>
+                    <li>The next movie starts automatically after the result.</li>
+                    <li>Unsold movies can return in a second round.</li>
+                    <li>Game ratings are subjective scoring values.</li>
+                  </ul>
+                </div>
+
+                <div className="app-card about-card">
+                  <div className="welcome-kicker">THE BATTLE OF PRODUCERS</div>
+                  <h2>KOLLYWOOD AUCTION 2026</h2>
+                  <p>Build your dream Tamil cinema production house.</p>
+                  <span>MULTIPLAYER AUCTION EXPERIENCE</span>
+                </div>
+              </section>
+            )}
+          </div>
+
+          <nav className="bottom-navigation">
+            {navigation.map((item) => (
+              <button
+                key={item.id}
+                className={`nav-item ${tab === item.id ? "active" : ""}`}
+                onClick={() => setTab(item.id)}
+                aria-label={item.label}
+                aria-current={tab === item.id ? "page" : undefined}
+              >
+                <span className="nav-icon">{item.icon}</span>
+                <span className="nav-label">{item.label}</span>
+              </button>
+            ))}
+          </nav>
+        </>
       )}
 
-      {tab === "rules" && (
-        <section className="panel">
-          <h2>Auction rules</h2>
+      {joined && roomStatus === "live" && auctionState?.phase === "result" && (
+        <div className="result-screen-overlay">
+          <div
+            className={`result-card ${
+              auctionState.result_status === "sold"
+                ? "result-sold"
+                : "result-unsold"
+            }`}
+          >
+            {auctionState.result_status === "sold" ? (
+              <>
+                <div className="result-kicker">🎉 HAMMER FALLS</div>
+                <h2>MOVIE SOLD!</h2>
+                <div className="result-divider" />
+                <span className="result-small-label">SOLD TO</span>
+                <strong className="result-house">
+                  {resultPlayer?.house_name || "Winning Production House"}
+                </strong>
+                <span className="result-producer">
+                  {resultPlayer?.display_name || "Winning producer"}
+                </span>
+                <div className="result-price">
+                  ₹{Number(auctionState.result_price || 0).toFixed(1)} Cr
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="result-kicker">AUCTION RESULT</div>
+                <h2>MOVIE UNSOLD</h2>
+                <div className="result-divider" />
+                <p>No valid bids were received for this movie.</p>
+              </>
+            )}
 
-          <ul style={{ lineHeight: 2, color: "#cbd5e1" }}>
-            <li>Up to 10 production houses, each starts with ₹150 crore.</li>
-            <li>The host can start with fewer than 10 players.</li>
-            <li>Each house can acquire up to 15 movies.</li>
-            <li>The first bid starts at the movie's base price.</li>
-            <li>Bid increments are ₹0.5 crore.</li>
-            <li>The timer resets after every valid bid.</li>
-            <li>Movies are automatically sold or marked unsold when time expires.</li>
-            <li>A sold or unsold result is displayed for five seconds.</li>
-            <li>The next movie starts automatically after the result.</li>
-            <li>Unsold movies can return in a second round.</li>
-            <li>Game ratings are subjective scoring values.</li>
-          </ul>
-        </section>
-      )}
-
-      <section className="panel" style={{ marginTop: 18 }}>
-        <h3 style={{ marginTop: 0 }}>Room status</h3>
-        <div className="muted">
-          {joined
-            ? `Connected to room ${dbRoomCode}. ${dbPlayers.length} player(s). Status: ${roomStatus}.`
-            : "Create a room or enter a friend's room code to begin."}
+            <div className="result-countdown">
+              <span>NEXT MOVIE STARTING IN</span>
+              <strong>{resultSeconds}s</strong>
+            </div>
+          </div>
         </div>
-      </section>
+      )}
 
-      <footer
-        className="muted"
-        style={{
-          fontSize: 12,
-          marginTop: 24,
-          textAlign: "center",
-        }}
-      >
-        KOLLYWOOD AUCTION 2026 · Multiplayer Auction
-      </footer>
+      {joined && notice && (
+        <div className="app-toast" role="status">
+          {notice}
+        </div>
+      )}
     </main>
   );
 }
