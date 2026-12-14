@@ -41,12 +41,23 @@ type ActiveMovie = {
   status: string;
 };
 
+type UpcomingMovie = {
+  id: string;
+  movie_id: string;
+  title: string;
+  year: number;
+  genre: string;
+  category: string;
+  base_price: number;
+  auction_order: number;
+};
+
 type PortfolioItem = {
   title: string;
   price: number;
 };
 
-type Tab = "auction" | "squad" | "players" | "more";
+type Tab = "auction" | "upcoming" | "squad" | "players" | "more";
 
 const PLAYER_COLORS = [
   "#EF5350",
@@ -97,6 +108,7 @@ export default function Home() {
 
   const [auctionState, setAuctionState] = useState<AuctionState | null>(null);
   const [activeMovie, setActiveMovie] = useState<ActiveMovie | null>(null);
+  const [upcomingMovies, setUpcomingMovies] = useState<UpcomingMovie[]>([]);
 
   const [timerInput, setTimerInput] = useState("20");
   const [currentTime, setCurrentTime] = useState(Date.now());
@@ -130,121 +142,119 @@ export default function Home() {
     ? portfoliosByPlayer[myPlayer.id] || []
     : [];
 
+  function downloadMovieListPDF() {
+    const doc = new jsPDF();
 
-function downloadMovieListPDF() {
-  const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
 
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
+    const gold = [212, 175, 55];
+    const black = [12, 12, 12];
+    const white = [245, 245, 245];
 
-  const gold = [212, 175, 55];
-  const black = [12, 12, 12];
-  const white = [245, 245, 245];
+    const productionHouse = myPlayer?.house_name || houseName;
+    const producerName = myPlayer?.display_name || myName;
 
-  const productionHouse = myPlayer?.house_name || houseName;
-  const producerName = myPlayer?.display_name || myName;
+    const movies = myPortfolio;
+    const totalSpent = movies.reduce(
+      (sum, movie) => sum + Number(movie.price || 0),
+      0
+    );
+    const remainingBudget = Number(myPlayer?.budget ?? 150);
 
-  const movies = myPortfolio;
-  const totalSpent = movies.reduce(
-    (sum, movie) => sum + Number(movie.price || 0),
-    0
-  );
-  const remainingBudget = Number(myPlayer?.budget ?? 150);
-
-  doc.setFillColor(black[0], black[1], black[2]);
-  doc.rect(0, 0, pageWidth, pageHeight, "F");
-
-  doc.setTextColor(gold[0], gold[1], gold[2]);
-  doc.setFontSize(22);
-  doc.setFont("helvetica", "bold");
-  doc.text("KOLLYWOOD AUCTION 2026", pageWidth / 2, 22, {
-    align: "center",
-  });
-
-  doc.setFontSize(15);
-  doc.text("PRODUCTION HOUSE REPORT", pageWidth / 2, 33, {
-    align: "center",
-  });
-
-  doc.setDrawColor(gold[0], gold[1], gold[2]);
-  doc.line(15, 40, pageWidth - 15, 40);
-
-  doc.setTextColor(white[0], white[1], white[2]);
-  doc.setFontSize(11);
-  doc.text(`Production House: ${productionHouse}`, 15, 52);
-  doc.text(`Producer: ${producerName}`, 15, 61);
-  doc.text(`Date: ${new Date().toLocaleDateString("en-IN")}`, 15, 70);
-
-  let y = 87;
-
-  doc.setTextColor(gold[0], gold[1], gold[2]);
-  doc.setFont("helvetica", "bold");
-  doc.text("NO.", 15, y);
-  doc.text("MOVIE TITLE", 30, y);
-  doc.text("PRICE", pageWidth - 15, y, { align: "right" });
-
-  doc.line(15, y + 3, pageWidth - 15, y + 3);
-  y += 13;
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-
-  if (movies.length === 0) {
-    doc.setTextColor(white[0], white[1], white[2]);
-    doc.text("No movies acquired yet.", 15, y);
-  } else {
-    movies.forEach((movie, index) => {
-      const titleLines = doc.splitTextToSize(movie.title, 115);
-      const rowHeight = Math.max(8, titleLines.length * 5);
-
-      if (y + rowHeight > pageHeight - 55) {
-        doc.addPage();
-        doc.setFillColor(black[0], black[1], black[2]);
-        doc.rect(0, 0, pageWidth, pageHeight, "F");
-        y = 20;
-      }
-
-      doc.setTextColor(white[0], white[1], white[2]);
-      doc.text(String(index + 1), 15, y);
-      doc.text(titleLines, 30, y);
-      doc.text(
-        `Rs. ${Number(movie.price).toFixed(2)}`,
-        pageWidth - 15,
-        y,
-        { align: "right" }
-      );
-
-      y += rowHeight + 5;
-    });
-  }
-
-  if (y + 40 > pageHeight - 15) {
-    doc.addPage();
     doc.setFillColor(black[0], black[1], black[2]);
     doc.rect(0, 0, pageWidth, pageHeight, "F");
-    y = 25;
+
+    doc.setTextColor(gold[0], gold[1], gold[2]);
+    doc.setFontSize(22);
+    doc.setFont("helvetica", "bold");
+    doc.text("KOLLYWOOD AUCTION 2026", pageWidth / 2, 22, {
+      align: "center",
+    });
+
+    doc.setFontSize(15);
+    doc.text("PRODUCTION HOUSE REPORT", pageWidth / 2, 33, {
+      align: "center",
+    });
+
+    doc.setDrawColor(gold[0], gold[1], gold[2]);
+    doc.line(15, 40, pageWidth - 15, 40);
+
+    doc.setTextColor(white[0], white[1], white[2]);
+    doc.setFontSize(11);
+    doc.text(`Production House: ${productionHouse}`, 15, 52);
+    doc.text(`Producer: ${producerName}`, 15, 61);
+    doc.text(`Date: ${new Date().toLocaleDateString("en-IN")}`, 15, 70);
+
+    let y = 87;
+
+    doc.setTextColor(gold[0], gold[1], gold[2]);
+    doc.setFont("helvetica", "bold");
+    doc.text("NO.", 15, y);
+    doc.text("MOVIE TITLE", 30, y);
+    doc.text("PRICE", pageWidth - 15, y, { align: "right" });
+
+    doc.line(15, y + 3, pageWidth - 15, y + 3);
+    y += 13;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+
+    if (movies.length === 0) {
+      doc.setTextColor(white[0], white[1], white[2]);
+      doc.text("No movies acquired yet.", 15, y);
+    } else {
+      movies.forEach((movie, index) => {
+        const titleLines = doc.splitTextToSize(movie.title, 115);
+        const rowHeight = Math.max(8, titleLines.length * 5);
+
+        if (y + rowHeight > pageHeight - 55) {
+          doc.addPage();
+          doc.setFillColor(black[0], black[1], black[2]);
+          doc.rect(0, 0, pageWidth, pageHeight, "F");
+          y = 20;
+        }
+
+        doc.setTextColor(white[0], white[1], white[2]);
+        doc.text(String(index + 1), 15, y);
+        doc.text(titleLines, 30, y);
+        doc.text(
+          `Rs. ${Number(movie.price).toFixed(2)}`,
+          pageWidth - 15,
+          y,
+          { align: "right" }
+        );
+
+        y += rowHeight + 5;
+      });
+    }
+
+    if (y + 40 > pageHeight - 15) {
+      doc.addPage();
+      doc.setFillColor(black[0], black[1], black[2]);
+      doc.rect(0, 0, pageWidth, pageHeight, "F");
+      y = 25;
+    }
+
+    y += 8;
+    doc.setDrawColor(gold[0], gold[1], gold[2]);
+    doc.line(15, y, pageWidth - 15, y);
+    y += 12;
+
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(gold[0], gold[1], gold[2]);
+    doc.text(`Total Movies: ${movies.length}`, 15, y);
+    y += 9;
+    doc.text(`Total Spent: Rs. ${totalSpent.toFixed(2)}`, 15, y);
+    y += 9;
+    doc.text(
+      `Remaining Budget: Rs. ${remainingBudget.toFixed(2)}`,
+      15,
+      y
+    );
+
+    doc.save(`${productionHouse.replace(/[^a-z0-9]/gi, "_")}_Movie_List.pdf`);
   }
-
-  y += 8;
-  doc.setDrawColor(gold[0], gold[1], gold[2]);
-  doc.line(15, y, pageWidth - 15, y);
-  y += 12;
-
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(gold[0], gold[1], gold[2]);
-  doc.text(`Total Movies: ${movies.length}`, 15, y);
-  y += 9;
-  doc.text(`Total Spent: Rs. ${totalSpent.toFixed(2)}`, 15, y);
-  y += 9;
-  doc.text(
-    `Remaining Budget: Rs. ${remainingBudget.toFixed(2)}`,
-    15,
-    y
-  );
-
-  doc.save(`${productionHouse.replace(/[^a-z0-9]/gi, "_")}_Movie_List.pdf`);
-}
-
 
   const currentBidder = dbPlayers.find(
     (player) => player.id === auctionState?.current_bidder
@@ -296,6 +306,7 @@ function downloadMovieListPDF() {
     setPortfoliosByPlayer({});
     setAuctionState(null);
     setActiveMovie(null);
+    setUpcomingMovies([]);
     setRoomStatus("lobby");
     setRoom("");
     setTab("auction");
@@ -334,29 +345,40 @@ function downloadMovieListPDF() {
       const client = supabase;
       if (!client) throw new Error("Supabase is not configured.");
 
-      const [playersResult, roomResult, auctionResult] = await Promise.all([
-        client
-          .from("players")
-          .select("*")
-          .eq("room_id", roomId)
-          .order("created_at", { ascending: true }),
+      const [playersResult, roomResult, auctionResult, upcomingResult] =
+        await Promise.all([
+          client
+            .from("players")
+            .select("*")
+            .eq("room_id", roomId)
+            .order("created_at", { ascending: true }),
 
-        client
-          .from("rooms")
-          .select("status")
-          .eq("id", roomId)
-          .single(),
+          client
+            .from("rooms")
+            .select("status")
+            .eq("id", roomId)
+            .single(),
 
-        client
-          .from("auction_state")
-          .select("*")
-          .eq("room_id", roomId)
-          .maybeSingle(),
-      ]);
+          client
+            .from("auction_state")
+            .select("*")
+            .eq("room_id", roomId)
+            .maybeSingle(),
+
+          client
+            .from("room_movies")
+            .select(
+              "id, movie_id, category, base_price, auction_order, status"
+            )
+            .eq("room_id", roomId)
+            .eq("status", "available")
+            .order("auction_order", { ascending: true }),
+        ]);
 
       if (playersResult.error) throw playersResult.error;
       if (roomResult.error) throw roomResult.error;
       if (auctionResult.error) throw auctionResult.error;
+      if (upcomingResult.error) throw upcomingResult.error;
 
       const players = (playersResult.data || []) as DatabasePlayer[];
 
@@ -371,40 +393,87 @@ function downloadMovieListPDF() {
 
       const state = auctionResult.data as AuctionState | null;
 
-let nextMovie: ActiveMovie | null = null;
+      let nextMovie: ActiveMovie | null = null;
 
-if (state?.current_room_movie_id) {
-  const { data: lot, error: lotError } = await client
-    .from("room_movies")
-    .select("*")
-    .eq("id", state.current_room_movie_id)
-    .single();
+      if (state?.current_room_movie_id) {
+        const { data: lot, error: lotError } = await client
+          .from("room_movies")
+          .select("*")
+          .eq("id", state.current_room_movie_id)
+          .single();
 
-  if (lotError) throw lotError;
+        if (lotError) throw lotError;
 
-  const { data: movie, error: movieError } = await client
-    .from("movies")
-    .select("*")
-    .eq("id", lot.movie_id)
-    .single();
+        const { data: movie, error: movieError } = await client
+          .from("movies")
+          .select("*")
+          .eq("id", lot.movie_id)
+          .single();
 
-  if (movieError) throw movieError;
+        if (movieError) throw movieError;
 
-  nextMovie = {
-    id: lot.id,
-    movie_id: lot.movie_id,
-    title: movie.title,
-    year: movie.year,
-    genre: movie.genre,
-    game_rating: movie.game_rating,
-    category: lot.category,
-    base_price: Number(lot.base_price),
-    status: lot.status,
-  };
-}
+        nextMovie = {
+          id: lot.id,
+          movie_id: lot.movie_id,
+          title: movie.title,
+          year: movie.year,
+          genre: movie.genre,
+          game_rating: movie.game_rating,
+          category: lot.category,
+          base_price: Number(lot.base_price),
+          status: lot.status,
+        };
+      }
 
-setActiveMovie(nextMovie);
-setAuctionState(state);
+      setActiveMovie(nextMovie);
+      setAuctionState(state);
+
+      // Load titles for every movie currently available in the auction queue.
+      const availableLots = upcomingResult.data || [];
+      const upcomingMovieIds = Array.from(
+        new Set(availableLots.map((lot) => lot.movie_id))
+      );
+
+      let upcomingMovieRows: {
+        id: string;
+        title: string;
+        year: number;
+        genre: string;
+      }[] = [];
+
+      if (upcomingMovieIds.length > 0) {
+        const { data, error } = await client
+          .from("movies")
+          .select("id, title, year, genre")
+          .in("id", upcomingMovieIds);
+
+        if (error) throw error;
+        upcomingMovieRows = data || [];
+      }
+
+      const nextUpcomingMovies: UpcomingMovie[] = availableLots
+        .map((lot) => {
+          const movie = upcomingMovieRows.find(
+            (entry) => entry.id === lot.movie_id
+          );
+
+          if (!movie) return null;
+
+          return {
+            id: lot.id,
+            movie_id: lot.movie_id,
+            title: movie.title,
+            year: movie.year,
+            genre: movie.genre,
+            category: lot.category,
+            base_price: Number(lot.base_price),
+            auction_order: Number(lot.auction_order),
+          };
+        })
+        .filter((movie): movie is UpcomingMovie => movie !== null)
+        .sort((a, b) => a.auction_order - b.auction_order);
+
+      setUpcomingMovies(nextUpcomingMovies);
 
       const { data: portfolioRows, error: portfolioError } = await client
         .from("portfolios")
@@ -742,36 +811,36 @@ setAuctionState(state);
     auctionState?.current_room_movie_id,
   ]);
 
-// Play the countdown sound once during the final five seconds.
-useEffect(() => {
-  if (
-    !joined ||
-    roomStatus !== "live" ||
-    auctionState?.phase !== "bidding" ||
-    !auctionState.current_room_movie_id ||
-    !auctionState.ends_at ||
-    remainingSeconds <= 0 ||
-    remainingSeconds > 5
-  ) {
-    return;
-  }
+  // Play the countdown sound once during the final five seconds.
+  useEffect(() => {
+    if (
+      !joined ||
+      roomStatus !== "live" ||
+      auctionState?.phase !== "bidding" ||
+      !auctionState.current_room_movie_id ||
+      !auctionState.ends_at ||
+      remainingSeconds <= 0 ||
+      remainingSeconds > 5
+    ) {
+      return;
+    }
 
-  const countdownKey =
-    auctionState.current_room_movie_id + ":" + auctionState.ends_at;
+    const countdownKey =
+      auctionState.current_room_movie_id + ":" + auctionState.ends_at;
 
-  if (countdownSoundKeyRef.current === countdownKey) return;
+    if (countdownSoundKeyRef.current === countdownKey) return;
 
-  countdownSoundKeyRef.current = countdownKey;
+    countdownSoundKeyRef.current = countdownKey;
 
-  playGameAudio("/countdown.wav", 0.85);
-}, [
-  joined,
-  roomStatus,
-  auctionState?.phase,
-  auctionState?.current_room_movie_id,
-  auctionState?.ends_at,
-  remainingSeconds,
-]);
+    playGameAudio("/countdown.wav", 0.85);
+  }, [
+    joined,
+    roomStatus,
+    auctionState?.phase,
+    auctionState?.current_room_movie_id,
+    auctionState?.ends_at,
+    remainingSeconds,
+  ]);
 
   // Settle the current movie when bidding time expires.
   useEffect(() => {
@@ -974,7 +1043,7 @@ useEffect(() => {
     setNotice("");
 
     try {
-      const { data, error } = await supabase.rpc("place_bid", {
+      const { error } = await supabase.rpc("place_bid", {
         p_room_code: dbRoomCode,
       });
 
@@ -1071,6 +1140,7 @@ useEffect(() => {
 
   const navigation: { id: Tab; label: string; icon: string }[] = [
     { id: "auction", label: "Auction", icon: "🎬" },
+    { id: "upcoming", label: "Upcoming", icon: "📋" },
     { id: "squad", label: "Squad", icon: "🏆" },
     { id: "players", label: "Players", icon: "👥" },
     { id: "more", label: "More", icon: "☰" },
@@ -1257,7 +1327,6 @@ useEffect(() => {
 
                 {roomStatus === "live" && activeMovie && auctionState && (
                   <>
-
                     <div className="auction-topline">
                       <span className="live-indicator">
                         <span className="status-dot is-live" />
@@ -1518,6 +1587,219 @@ useEffect(() => {
               </section>
             )}
 
+            {tab === "upcoming" && (
+              <section className="screen screen-upcoming">
+                <div className="screen-heading">
+                  <div className="welcome-kicker">THE MOVIE QUEUE</div>
+                  <h1>Upcoming Movies</h1>
+                  <p>
+                    Every movie waiting to enter the auction, in the actual
+                    auction order.
+                  </p>
+                </div>
+
+                <div
+                  className="app-card"
+                  style={{
+                    padding: "16px",
+                    marginBottom: "14px",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: "12px",
+                    }}
+                  >
+                    <div>
+                      <div
+                        style={{
+                          color: "#d4af37",
+                          fontSize: "11px",
+                          fontWeight: 700,
+                          letterSpacing: "1.5px",
+                        }}
+                      >
+                        MOVIES IN QUEUE
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "28px",
+                          fontWeight: 800,
+                          marginTop: "4px",
+                        }}
+                      >
+                        {upcomingMovies.length}
+                      </div>
+                    </div>
+
+                    <div style={{ textAlign: "right" }}>
+                      <div
+                        style={{
+                          color: "#999",
+                          fontSize: "10px",
+                          letterSpacing: "1px",
+                        }}
+                      >
+                        CURRENT ROUND
+                      </div>
+                      <div
+                        style={{
+                          color: "#d4af37",
+                          fontSize: "20px",
+                          fontWeight: 800,
+                          marginTop: "4px",
+                        }}
+                      >
+                        {auctionState?.round || 1}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {upcomingMovies.length === 0 ? (
+                  <div className="app-card empty-state">
+                    <div className="lobby-emblem">
+                      {roomStatus === "finished" ? "🏆" : "🎞️"}
+                    </div>
+                    <h2>
+                      {roomStatus === "finished"
+                        ? "Auction completed"
+                        : roomStatus === "lobby"
+                          ? "Waiting for auction"
+                          : "No upcoming movies"}
+                    </h2>
+                    <p>
+                      {roomStatus === "finished"
+                        ? "All movies in this auction have been completed."
+                        : roomStatus === "lobby"
+                          ? "The movie queue will appear here when the auction begins."
+                          : "There are currently no movies marked as available."}
+                    </p>
+                    <button
+                      className="btn2 app-secondary-button"
+                      onClick={() => setTab("auction")}
+                    >
+                      BACK TO AUCTION
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    className="app-card"
+                    style={{
+                      padding: "8px 14px",
+                      marginBottom: "20px",
+                    }}
+                  >
+                    {upcomingMovies.map((movie, index) => (
+                      <div
+                        key={movie.id}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "12px",
+                          padding: "13px 2px",
+                          borderBottom:
+                            index === upcomingMovies.length - 1
+                              ? "none"
+                              : "1px solid rgba(255,255,255,0.09)",
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: "34px",
+                            height: "34px",
+                            flexShrink: 0,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            borderRadius: "9px",
+                            background: "rgba(212,175,55,0.12)",
+                            border: "1px solid rgba(212,175,55,0.3)",
+                            color: "#d4af37",
+                            fontSize: "12px",
+                            fontWeight: 800,
+                          }}
+                        >
+                          {String(index + 1).padStart(2, "0")}
+                        </div>
+
+                        <div
+                          style={{
+                            minWidth: 0,
+                            flex: 1,
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontSize: "14px",
+                              fontWeight: 700,
+                              color: "#f4f4f4",
+                              overflowWrap: "anywhere",
+                            }}
+                          >
+                            {movie.title}
+                          </div>
+
+                          <div
+                            style={{
+                              color: "#999",
+                              fontSize: "11px",
+                              marginTop: "4px",
+                            }}
+                          >
+                            {movie.year}
+                            {movie.genre ? ` · ${movie.genre}` : ""}
+                          </div>
+                        </div>
+
+                        <div
+                          style={{
+                            flexShrink: 0,
+                            textAlign: "right",
+                          }}
+                        >
+                          <div
+                            style={{
+                              color: "#d4af37",
+                              fontSize: "12px",
+                              fontWeight: 800,
+                            }}
+                          >
+                            ₹{movie.base_price.toFixed(1)} Cr
+                          </div>
+                          <div
+                            style={{
+                              color: "#888",
+                              fontSize: "9px",
+                              marginTop: "4px",
+                              letterSpacing: "0.6px",
+                            }}
+                          >
+                            BASE PRICE
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div
+                  style={{
+                    color: "#888",
+                    fontSize: "10px",
+                    textAlign: "center",
+                    letterSpacing: "0.8px",
+                    padding: "4px 0 14px",
+                  }}
+                >
+                  LIVE QUEUE · AUTOMATICALLY UPDATED FOR ALL PLAYERS
+                </div>
+              </section>
+            )}
+
             {tab === "squad" && (
               <section className="screen">
                 <div className="screen-heading">
@@ -1589,13 +1871,14 @@ useEffect(() => {
                     </div>
                   )}
                 </div>
+
                 <button
-  className="btn app-primary-button"
-  onClick={downloadMovieListPDF}
-  type="button"
->
-  DOWNLOAD MOVIE LIST (PDF)
-</button>
+                  className="btn app-primary-button"
+                  onClick={downloadMovieListPDF}
+                  type="button"
+                >
+                  DOWNLOAD MOVIE LIST (PDF)
+                </button>
               </section>
             )}
 
