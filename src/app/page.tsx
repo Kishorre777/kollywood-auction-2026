@@ -129,6 +129,8 @@ export default function Home() {
   const introStartKeyRef = useRef("");
   const resultSoundKeyRef = useRef("");
   const countdownSoundKeyRef = useRef("");
+  const refreshVersionRef = useRef(0);
+  const currentRoomMovieIdRef = useRef<string | null>(null);
 
   const isHost = Boolean(
     joined && authUserId && dbHostId && authUserId === dbHostId
@@ -345,6 +347,9 @@ export default function Home() {
       const client = supabase;
       if (!client) throw new Error("Supabase is not configured.");
 
+      // Ignore older async refreshes if a newer auction-state update arrives.
+      const refreshVersion = ++refreshVersionRef.current;
+
       const [playersResult, roomResult, auctionResult, upcomingResult] =
         await Promise.all([
           client
@@ -425,6 +430,18 @@ export default function Home() {
         };
       }
 
+      // A slower request for the previous lot must never restore its poster.
+      if (refreshVersion !== refreshVersionRef.current) return;
+
+      const refreshedMovieId = state?.current_room_movie_id ?? null;
+      if (
+        currentRoomMovieIdRef.current !== null &&
+        refreshedMovieId !== currentRoomMovieIdRef.current
+      ) {
+        return;
+      }
+
+      currentRoomMovieIdRef.current = refreshedMovieId;
       setActiveMovie(nextMovie);
       setAuctionState(state);
 
@@ -724,7 +741,33 @@ export default function Home() {
           table: "auction_state",
           filter: `room_id=eq.${roomId}`,
         },
-        refresh
+        (payload) => {
+          if (!active) return;
+
+          // Bid updates only change auction_state. Apply the new row directly
+          // instead of reloading players, movies, queue and portfolios.
+          if (payload.eventType === "DELETE") {
+            setAuctionState(null);
+            return;
+          }
+
+          if (payload.new) {
+            const nextState = payload.new as AuctionState;
+            const nextMovieId = nextState.current_room_movie_id ?? null;
+            const previousMovieId = currentRoomMovieIdRef.current;
+
+            // On a new lot, invalidate any in-flight fetch for the old lot
+            // before it has a chance to put the previous poster back on screen.
+            if (previousMovieId !== nextMovieId) {
+              currentRoomMovieIdRef.current = nextMovieId;
+              refreshVersionRef.current += 1;
+              setActiveMovie(null);
+              void refreshAuctionData(roomId, userId);
+            }
+
+            setAuctionState(nextState);
+          }
+        }
       )
       .on(
         "postgres_changes",
@@ -1049,10 +1092,8 @@ export default function Home() {
 
       if (error) throw error;
 
-      if (dbRoomId && authUserId) {
-        await refreshAuctionData(dbRoomId, authUserId);
-      }
-
+      // The auction_state realtime event updates the bid for every player.
+      // Do not wait for a full room refresh after a successful bid.
       setNotice("");
     } catch (error) {
       setNotice("Bid rejected: " + getErrorMessage(error));
@@ -1534,7 +1575,7 @@ export default function Home() {
                             bidding ||
                             remainingSeconds <= 0 ||
                             !myPlayer ||
-                            myPortfolio.length >= 15 ||
+                            myPortfolio.length >= 25 ||
                             !activeMovie
                           }
                         >
@@ -1831,7 +1872,7 @@ export default function Home() {
                   </div>
                   <div className="metric-card">
                     <span>MOVIES ACQUIRED</span>
-                    <strong>{myPortfolio.length}/15</strong>
+                    <strong>{myPortfolio.length}/25</strong>
                   </div>
                 </div>
 
@@ -2000,7 +2041,7 @@ export default function Home() {
                       </div>
 
                       <div className="player-detail-stats">
-                        <span>{portfolio.length}/15 movies</span>
+                        <span>{portfolio.length}/25 movies</span>
                         <span>Spent ₹{totalSpent.toFixed(1)} Cr</span>
                       </div>
 
@@ -2133,7 +2174,7 @@ export default function Home() {
                     <li>Up to 20 production houses can join a room.</li>
                     <li>Each production house starts with ₹150 crore.</li>
                     <li>The host can start with fewer than 20 players.</li>
-                    <li>Each house can acquire up to 15 movies.</li>
+                    <li>Each house can acquire up to 25 movies.</li>
                     <li>The first bid starts at the movie's base price.</li>
                     <li>Bid increments are ₹0.5 crore.</li>
                     <li>The timer resets after every valid bid.</li>
