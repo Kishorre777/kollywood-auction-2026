@@ -118,6 +118,7 @@ export default function Home() {
   const [startingAuction, setStartingAuction] = useState(false);
   const [bidding, setBidding] = useState(false);
   const [changingTimer, setChangingTimer] = useState(false);
+  const [removingPlayerId, setRemovingPlayerId] = useState<string | null>(null);
 
   const [joined, setJoined] = useState(false);
   const [notice, setNotice] = useState(
@@ -162,7 +163,7 @@ export default function Home() {
       (sum, movie) => sum + Number(movie.price || 0),
       0
     );
-    const remainingBudget = Number(myPlayer?.budget ?? 150);
+    const remainingBudget = Number(myPlayer?.budget ?? 250);
 
     doc.setFillColor(black[0], black[1], black[2]);
     doc.rect(0, 0, pageWidth, pageHeight, "F");
@@ -1145,6 +1146,47 @@ export default function Home() {
     }
   }
 
+  async function handleRemovePlayer(player: DatabasePlayer) {
+    if (
+      !supabase ||
+      !isHost ||
+      roomStatus !== "lobby" ||
+      player.user_id === dbHostId ||
+      !dbRoomCode
+    ) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Remove ${player.house_name} (${player.display_name}) from this room?\n\n` +
+        "They can rejoin using the same room code, but they will start fresh with ₹250 Cr and an empty squad."
+    );
+
+    if (!confirmed) return;
+
+    setRemovingPlayerId(player.id);
+    setNotice("Removing player...");
+
+    try {
+      const { error } = await supabase.rpc("remove_room_player", {
+        p_room_code: dbRoomCode,
+        p_player_id: player.id,
+      });
+
+      if (error) throw error;
+
+      if (dbRoomId && authUserId) {
+        await refreshAuctionData(dbRoomId, authUserId);
+      }
+
+      setNotice(`${player.house_name} was removed from the room.`);
+    } catch (error) {
+      setNotice("Could not remove player: " + getErrorMessage(error));
+    } finally {
+      setRemovingPlayerId(null);
+    }
+  }
+
   async function handleEndAuction() {
     if (!supabase || !dbRoomCode || !isHost) {
       setNotice("Only the host can end this room.");
@@ -1286,7 +1328,7 @@ export default function Home() {
 
           <div className="join-footer">
             <span>UP TO 20 PRODUCTION HOUSES</span>
-            <span>₹150 CR STARTING BUDGET</span>
+            <span>₹250 CR STARTING BUDGET</span>
           </div>
 
           {notice && <div className="notice app-notice">{notice}</div>}
@@ -1331,7 +1373,7 @@ export default function Home() {
                         <span>PRODUCERS</span>
                       </div>
                       <div>
-                        <strong>₹150 Cr</strong>
+                        <strong>₹250 Cr</strong>
                         <span>STARTING BUDGET</span>
                       </div>
                     </div>
@@ -1867,7 +1909,7 @@ export default function Home() {
                   <div className="metric-card">
                     <span>REMAINING BALANCE</span>
                     <strong className="gold">
-                      ₹{Number(myPlayer?.budget ?? 150).toFixed(1)} Cr
+                      ₹{Number(myPlayer?.budget ?? 250).toFixed(1)} Cr
                     </strong>
                   </div>
                   <div className="metric-card">
@@ -2045,6 +2087,27 @@ export default function Home() {
                         <span>Spent ₹{totalSpent.toFixed(1)} Cr</span>
                       </div>
 
+                      {isHost &&
+                        roomStatus === "lobby" &&
+                        player.user_id !== dbHostId && (
+                          <button
+                            className="btn2 app-secondary-button"
+                            onClick={() => void handleRemovePlayer(player)}
+                            disabled={removingPlayerId !== null}
+                            style={{
+                              width: "100%",
+                              marginTop: "12px",
+                              borderColor: "rgba(239,68,68,0.65)",
+                              color: "#ff7777",
+                              opacity: removingPlayerId !== null ? 0.65 : 1,
+                            }}
+                          >
+                            {removingPlayerId === player.id
+                              ? "REMOVING PLAYER..."
+                              : "REMOVE PLAYER"}
+                          </button>
+                        )}
+
                       {portfolio.length > 0 && (
                         <div className="player-movie-list">
                           {portfolio.map((item, movieIndex) => (
@@ -2172,7 +2235,7 @@ export default function Home() {
 
                   <ul className="rules-list">
                     <li>Up to 20 production houses can join a room.</li>
-                    <li>Each production house starts with ₹150 crore.</li>
+                    <li>Each production house starts with ₹250 crore.</li>
                     <li>The host can start with fewer than 20 players.</li>
                     <li>Each house can acquire up to 25 movies.</li>
                     <li>The first bid starts at the movie's base price.</li>
